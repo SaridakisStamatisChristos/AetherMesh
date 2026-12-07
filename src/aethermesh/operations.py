@@ -93,7 +93,8 @@ def _execute(plan,mesh=None,cancel=None):
         if op=="gallery":
             from .gallery import run_example
             require(mesh is None,"gallery takes no input mesh")
-            result=run_example(p["name"])
+            require(set(p)<={"name","definition"},"unknown gallery parameters")
+            result=run_example(p["name"],p.get("definition"),cancel=cancel)
             return OperationResult("ok",signature,metrics={"steps":result["steps"],"expected":result["expected"]},mesh=result["mesh"])
         require(mesh is not None,"operation requires input mesh")
         if op=="topology":
@@ -139,6 +140,23 @@ def _execute(plan,mesh=None,cancel=None):
         if op=="compare":
             from .compare import compare
             other=Mesh.decode(json_bytes(p["other"]));return OperationResult("ok",signature,metrics=compare(mesh,other,p.get("convert",False),p.get("parents")))
+        if op=="exchange_roundtrip":
+            from .exchange import write_mesh,read_mesh
+            require(set(p)=={"format"} and p["format"] in ("canonical","vtu","gmsh22","gmsh41","stl"),"unsupported roundtrip format","unsupported")
+            with tempfile.TemporaryDirectory() as d:
+                path=Path(d)/("mesh."+{"canonical":"mesh","vtu":"vtu","gmsh22":"msh","gmsh41":"msh","stl":"stl"}[p["format"]])
+                evidence=write_mesh(mesh,path,"sidecar",fmt=p["format"])
+                result=read_mesh(path,fmt=p["format"])
+                require(result.digest==mesh.digest,"exchange semantic mismatch","io_failure")
+            return OperationResult("ok",signature,metrics=evidence,mesh=result)
+        if op=="extract_surface":
+            from .exchange import extract_surface
+            require(not p,"unexpected surface parameters")
+            result=extract_surface(mesh)
+            return OperationResult("ok",signature,metrics={"scope":"explicit exterior surface extraction","source_hash":mesh.digest,"losses":["volume cells and volume-domain data not represented"]},mesh=result)
+        if op=="study":
+            from .compare import affine_field_study
+            return OperationResult("ok",signature,metrics=affine_field_study(mesh,**p))
         if op=="slice":
             from .visualization import slice_mesh
             return OperationResult("ok",signature,metrics=slice_mesh(mesh,**p))

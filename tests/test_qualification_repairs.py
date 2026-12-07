@@ -71,3 +71,19 @@ def test_workbench_exact_int64_wire_ids(tmp_path):
         assert j["state"]=="completed",j
         assert s.project.load().digest==refine(m,"marked",marked=[2**53+7]).mesh.digest
     finally:s.shutdown();s.server_close();s.jobs.close();t.join()
+
+def test_gallery_exchange_surface_and_analytic():
+    from aethermesh.gallery import examples,run_example
+    from aethermesh import cell_measures
+    for name in ("surface-stl","exchange-canonical","exchange-vtu","exchange-gmsh22","exchange-gmsh41","affine-study","comparison-identical","invalid-overlap"):
+        r=run_example(name)
+        assert r["expected"]==examples()[name]["expected"]
+        expected=examples()[name].get("analytic",{})
+        if "area" in expected:assert sum(cell_measures(r["mesh"]))==pytest.approx(expected["area"])
+        if "cells" in expected:assert len(r["mesh"].cells)==expected["cells"]
+        if "max_abs_error" in expected:assert r["steps"][-1]["metrics"]["max_abs_error"]==0
+        if "measure_delta" in expected:assert r["steps"][-1]["metrics"]["measure_delta"]==0
+    d=examples()["rectangle-tri"]
+    d["steps"][0]["parameters"]["parameters"]["width"]=3
+    r=execute(OperationPlan("gallery",parameters={"name":"rectangle-tri","definition":d}))
+    assert r.status=="ok" and sum(cell_measures(r.mesh))==pytest.approx(3)

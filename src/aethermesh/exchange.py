@@ -504,6 +504,18 @@ def read_mesh(path,unit=None,fmt=None,coordinate_dimension=None,stl_vertex_polic
 def extract_surface(mesh):
     require(mesh.cell_type=="tet4","explicit tetra surface extraction only","unsupported")
     require(not mesh.fields,"surface field transfer unsupported","unsupported")
-    incidence=oriented_incidence(mesh);rows=[entries[0][1] for _,entries in sorted(incidence.items()) if len(entries)==1]
+    require(validate(mesh)["status"]=="ok","invalid surface extraction input","topology_failure")
+    incidence=oriented_incidence(mesh);boundary=[(key,entries[0][1]) for key,entries in sorted(incidence.items()) if len(entries)==1]
+    rows=[row for key,row in boundary]
     used=sorted({i for row in rows for i in row});lookup={i:j for j,i in enumerate(used)};old={int(i):j for j,i in enumerate(mesh.point_ids)}
-    return Mesh(mesh.points[[old[i] for i in used]],[[lookup[i] for i in row] for row in rows],"tri3",mesh.unit,mesh.frame,point_ids=used)
+    face_ids={key:i for i,(key,row) in enumerate(boundary)}
+    groups=[]
+    for g in mesh.groups:
+        if g.dimension==2:
+            require(set(g.members)<=set(face_ids),"surface extraction cannot represent interior face groups","unsupported")
+            groups.append(replace(g,members=tuple(face_ids[k] for k in g.members)))
+        elif g.dimension==0:
+            require(set(g.members)<=set(used),"surface extraction cannot represent interior point groups","unsupported")
+            groups.append(g)
+        else:raise MeshError("surface extraction cannot preserve group dimension","unsupported")
+    return Mesh(mesh.points[[old[i] for i in used]],[[lookup[i] for i in row] for row in rows],"tri3",mesh.unit,mesh.frame,point_ids=used,groups=groups)

@@ -22,4 +22,4 @@ def doctor():
             "network_required_at_runtime": False}
 
 def capabilities():
-    return {"implemented": ["doctor","generate","import","topology","measure","validate","quality","refine","repair_preview","repair","smooth","metadata","boundary","convert_units","compare","slice","gallery","report","bundle","replay","serve"], "optional_engines": [], "formats": ["canonical","vtu","gmsh22","gmsh41","stl"], "backend": doctor()["dependencies"]}
+    return {"implemented": ["doctor","generate","import","topology","measure","validate","quality","refine","repair_preview","repair","smooth","metadata","boundary","convert_units","compare","slice","extract_surface","exchange_roundtrip","study","gallery","report","bundle","replay","serve"], "optional_engines": [], "formats": ["canonical","vtu","gmsh22","gmsh41","stl"], "backend": doctor()["dependencies"]}

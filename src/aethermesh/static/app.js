@@ -1,7 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 let submitting=false,state=null,job=null,selected=null,rotation=[-.42,.64],zoom=1,pan=[0,0],drag=null,screen=[],nodeScreen=[];
-const templates={generate:{kind:"rectangle",cell_type:"tri3",unit:"m",parameters:{width:2,height:1,nx:12,ny:6}},validate:{},quality:{},topology:{},measure:{},refine:{strategy:"uniform",levels:1},repair_preview:{duplicates:true,orphans:true,orient:true},repair:{duplicates:true,orphans:true,orient:true,expected_plan_hash:"paste preview hash"},smooth:{max_displacement:.05,iterations:3},metadata:{groups:[],fields:[]},boundary:{},convert_units:{target:"mm"},compare:{other:{}},slice:{axis:"z",value:.5}};
+const templates={generate:{kind:"rectangle",cell_type:"tri3",unit:"m",parameters:{width:2,height:1,nx:12,ny:6}},validate:{},quality:{},topology:{},measure:{},refine:{strategy:"uniform",levels:1},repair_preview:{duplicates:true,orphans:true,orient:true},repair:{duplicates:true,orphans:true,orient:true,expected_plan_hash:"paste preview hash"},smooth:{max_displacement:.05,iterations:3},metadata:{groups:[],fields:[]},boundary:{},convert_units:{target:"mm"},compare:{other:{}},slice:{axis:"z",value:.5},extract_surface:{},exchange_roundtrip:{format:"vtu"},study:{field_name:"f",coefficients:[2,-3],intercept:1},gallery:{name:"rectangle-tri"}};
 const stringify=x=>JSON.stringify(x,null,2);
 function output(x){$("result").textContent=stringify(x)}
 function setStatus(s){$("status").textContent=s}
@@ -49,7 +49,7 @@ async function submit(op,parameters){if(job||submitting)throw Error("A job is al
 async function poll(){if(!job)return;try{const result=await request("/api/job?id="+encodeURIComponent(job));setStatus(result.state+" "+Math.round(result.progress*100)+"%");if(["queued","running"].includes(result.state)){setTimeout(poll,250);return}job=null;$("cancel").disabled=true;await refresh();setStatus(result.state);output(result.result||result);if(result.result?.metrics?.polygons)drawSlice(result.result.metrics);else $("slice-view").hidden=true;if(result.result?.metrics?.plan_hash&&$("operation").value==="repair_preview"){const p=JSON.parse($("parameters").value);p.expected_plan_hash=result.result.metrics.plan_hash;$("operation").value="repair";$("parameters").value=stringify(p)}}catch(e){job=null;$("cancel").disabled=true;setStatus("Job query failed");output(String(e))}}
 async function safe(fn){try{await fn()}catch(e){if(!job)$("cancel").disabled=true;setStatus("Rejected");output(String(e))}}
 $("operation").onchange=()=>{$("parameters").value=stringify(templates[$("operation").value]||{})};
-$("load").onclick=()=>{const s=state.gallery[$("gallery").value].steps[0];$("operation").value=s.operation;$("parameters").value=stringify(s.parameters)};
+$("load").onclick=()=>{const name=$("gallery").value;$("operation").value="gallery";$("parameters").value=stringify({name,definition:state.gallery[name]})};
 $("run-gallery").onclick=()=>safe(()=>submit("gallery",{name:$("gallery").value}));
 $("execute").onclick=()=>safe(()=>submit($("operation").value,JSON.parse($("parameters").value)));
 $("cancel").onclick=()=>safe(async()=>{if(job)await request("/api/cancel",{id:job})});
