@@ -1,0 +1,131 @@
+{
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "cpu": "",
+  "logical_cpu_count": 4,
+  "python": "3.11.18 (main, Oct 26 2026, 02:48:29) [GCC 15.2.0]",
+  "dependencies": {
+    "numpy": {
+      "available": true,
+      "version": "2.4.6"
+    },
+    "scipy": {
+      "available": true,
+      "version": "1.17.1"
+    },
+    "shapely": {
+      "available": true,
+      "version": "2.2.0",
+      "geos": "3.14.1",
+      "constrained_delaunay": true
+    },
+    "meshio": {
+      "available": true,
+      "version": "5.3.5"
+    },
+    "matplotlib": {
+      "available": true,
+      "version": "3.11.2"
+    }
+  },
+  "rss_caveat": "whole subprocess peak, includes setup, Python and native allocations; hosted runner, not physical reference hardware",
+  "workloads": [
+    {
+      "name": "quad100",
+      "warmups": 1,
+      "seconds": [
+        0.3750060139999931,
+        0.35801981100000546,
+        0.3467808649999995
+      ],
+      "median": 0.35801981100000546,
+      "min": 0.3467808649999995,
+      "max": 0.3750060139999931,
+      "peak_rss_bytes": 101711872,
+      "target_met": true
+    },
+    {
+      "name": "tri100",
+      "warmups": 1,
+      "seconds": [
+        0.487526074999991,
+        0.5214127509999997,
+        0.5327010230000013
+      ],
+      "median": 0.5214127509999997,
+      "min": 0.487526074999991,
+      "max": 0.5327010230000013,
+      "peak_rss_bytes": 115298304,
+      "target_met": true
+    },
+    {
+      "name": "tet20",
+      "warmups": 1,
+      "seconds": [
+        2.353886512999992,
+        2.5063914189999963,
+        2.3974446520000043
+      ],
+      "median": 2.3974446520000043,
+      "min": 2.353886512999992,
+      "max": 2.5063914189999963,
+      "peak_rss_bytes": 194842624,
+      "target_met": true
+    },
+    {
+      "name": "topology_quality100k",
+      "warmups": 1,
+      "seconds": [
+        2.1303638290000038,
+        2.146997060000004,
+        2.1717350589999995
+      ],
+      "median": 2.146997060000004,
+      "min": 2.1303638290000038,
+      "max": 2.1717350589999995,
+      "peak_rss_bytes": 272977920,
+      "target_met": true
+    },
+    {
+      "name": "refine10k",
+      "warmups": 1,
+      "seconds": [
+        3.620416633000005,
+        3.6024125750000024,
+        3.685494473999995
+      ],
+      "median": 3.620416633000005,
+      "min": 3.6024125750000024,
+      "max": 3.685494473999995,
+      "peak_rss_bytes": 214409216,
+      "target_met": true
+    },
+    {
+      "name": "vtu_roundtrip",
+      "warmups": 1,
+      "seconds": [
+        1.6167180710000082,
+        1.6328875190000076,
+        1.6985742419999923
+      ],
+      "median": 1.6328875190000076,
+      "min": 1.6167180710000082,
+      "max": 1.6985742419999923,
+      "peak_rss_bytes": 125120512,
+      "target_met": true
+    },
+    {
+      "name": "report",
+      "warmups": 1,
+      "seconds": [
+        0.382995692999998,
+        0.4174064770000001,
+        0.40146582100000217
+      ],
+      "median": 0.40146582100000217,
+      "min": 0.382995692999998,
+      "max": 0.4174064770000001,
+      "peak_rss_bytes": 123654144,
+      "target_met": true
+    }
+  ]
+}

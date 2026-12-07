@@ -1,0 +1,37 @@
+{
+  "source_sha": "617712f7d3341be25cde012bc2f7eb2873629dbf",
+  "run_id": 47867163935,
+  "job_id": 146796510077,
+  "files": {
+    "docs/images/annulus.svg": {
+      "sha256": "0d578da4c776eac5b2869e0ee710c34aeea9c2190795c90a495b65eaf46e0db3",
+      "bytes": 21898,
+      "blob_sha": "ebccb510119cdad6fc55f1d3cb8db660f3e95390",
+      "source": "graphics/annulus/mesh.svg"
+    },
+    "docs/images/annulus-quality.svg": {
+      "sha256": "1eacf4e2ca1b9e795cd56b6f8e85900e36c7e440afbe7a72a0ec1ce2224738d1",
+      "bytes": 31241,
+      "blob_sha": "23d4ee9bca40cc18dbc47ed78306e566acd69686",
+      "source": "graphics/annulus/histogram.svg"
+    },
+    "docs/images/tetra.svg": {
+      "sha256": "3cc8ab07bf103d970fa9e99325ac87b31665dea99d4f2cd82efbe8cefafb00f9",
+      "bytes": 34099,
+      "blob_sha": "bc976a023f964bf44705e50a44fcff077c7a474b",
+      "source": "graphics/tetra/mesh.svg"
+    },
+    "docs/images/workbench-1280.png": {
+      "sha256": "f7c592efc9ec181ad439b1e4aa528ae220878420c665fa1e07d6d0b5b56b78fb",
+      "bytes": 163980,
+      "blob_sha": "0b70ca9e80dd8bcacd0bf06168be29466f50344a",
+      "source": "workbench-1280.png"
+    },
+    "docs/evidence/benchmark-617712f7.json": {
+      "sha256": "69e51fc24fe31d6a137838971ff495dcf12be8d900fe1885b26c8abfbfc97f55",
+      "bytes": 3106,
+      "blob_sha": "8a90b680af02cafcbf8c1ddd096e8d568f473e25",
+      "source": "benchmark.json"
+    }
+  }
+}
