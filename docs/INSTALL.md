@@ -1,0 +1,3 @@
+# Native installation (qualification pending)
+
+Python 3.11 or 3.12. From the repository root, build a wheel using python -m build --wheel (install build beforehand). Acquire wheels on the target OS: python -m pip download --only-binary=:all: --dest wheelhouse dist/*.whl. Copy the wheelhouse to the offline target, create a venv, then run its Python with -m pip install --no-index --find-links=wheelhouse aethermesh. On Windows the venv interpreter is .venv\Scripts\python.exe; on Ubuntu .venv/bin/python. Run aethermesh doctor --json. Acquisition requires connectivity; runtime does not. No GPU or external CAD engine.

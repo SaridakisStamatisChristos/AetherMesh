@@ -1,0 +1,422 @@
+[
+  {
+    "id": "A1",
+    "title": "Installable foundation",
+    "acceptance": "none. Build src package, registry, typed diagnostic operation, capability probes, native dependency constraints, local/offline install guide. Establish AGENTS.md/CLAUDE.md and package evidence schema. **Acceptance:** fresh Python 3.11 wheel build and install; doctor reports GEOS version and actual backend availability; no other Aether import; native full matrix reserved for F5; no-index installation after wheel acquisition; explicit unsupported optional engines. Record direct and resolved dependency versions.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "A2",
+    "title": "Mesh representation and strict schema",
+    "acceptance": "A1. Implement all six admitted cell families, typed fields/groups, explicit orientation order, units, IDs, numeric shape/finite and index bounds, group dimension rules, versioned serialization, content hash. **Acceptance:** encode/decode every family with fields and overlapping groups; duplicate IDs, bool-as-index, negative/out-of-range index, NaN, mismatched field length, invalid dimension, unknown cell type, malformed schema and duplicate JSON keys rejected. Reordering cannot silently change identity; distinguish semantic normalization from byte identity. Exact geometry measures are not yet A2 claims.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "A3",
+    "title": "Immutable projects and import staging",
+    "acceptance": "A2. Bounded raw import, content addressing, atomic writes, revision parent, optimistic save, explicit migration/rejection, lossless field masks, lineage and artifact validation. **Acceptance:** corrupt payload hash, zip traversal, stale writer, truncated write, unknown future schema, oversized logical arrays and path escapes fail; interrupted publication preserves prior HEAD. Same input yields same semantic hash; different group/unit changes hash. Windows and POSIX-safe persistence design.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "A4",
+    "title": "Geometry and topology kernels",
+    "acceptance": "A2. Implement robust orientation, length/area/volume, edge/facet incidence with oriented faces, boundary/interface extraction, adjacency, components and Euler statistics; distinguish nonmanifold and degeneracy. **Acceptance:** exact rational comparison on near-collinear/near-coplanar binary64 fixtures; reversed simplex detected; two adjacent tetra share one interior face; nonmanifold triple edge and disconnected islands classified; planar mesh disk Euler 1, closed tetra shell 2, annulus 0; scale/translation representability tests. No all-pairs adjacency.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "A5",
+    "title": "Shared execution SDK and CLI",
+    "acceptance": "A1–A4. Implement operation registry, validated plan/result contracts, diagnostic/topology operations, SDK, CLI, safe failures, semantic replay and resource preflight. **Acceptance:** SDK/CLI same-input result parity, stable failure codes, deterministic result hash, preserved failed artifact, no writes on invalid execution; offline diagnostics. Demonstrate two simultaneous revision saves with one conflict, not a silent overwrite.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "B1",
+    "title": "Structured line and planar grids",
+    "acceptance": "A5. Generate line2, quad4 and triangulated rectangle grids from units/extents and resolution; deterministic diagonals and boundary tags. **Acceptance:** 2x1 rectangle with nx=2, ny=1 gives 6 nodes, 2 quads or 4 triangles, total area 2; 6 exterior edges for quads/triangles; named left/right/top/bottom tags exact. Reversed extent, zero cells, nonfinite bounds and oversized counts rejected. Nonzero origin and nonuniform spacing fixture.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "B2",
+    "title": "Constrained planar polygon meshing",
+    "acceptance": "A4,B1. Shapely constrained triangulation, canonical vertex mapping, holes, group edges, optional globally conforming refinement for target max edge via bounded uniform levels; no centroid-filter shortcut. **Acceptance:** square 4x4 with centered 2x2 hole has area 12 and hole boundary length 8, Euler 0, no triangles in hole, pairwise interior overlap absent, all boundary segments represented by mesh edges/chains. Concave L-domain area and boundary check; reject invalid/self-intersecting or touching rings. Report constraint failure or resource exhaustion explicitly; do not promise minimum angle guarantee.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "B3",
+    "title": "Structured volume grids and tetra templates",
+    "acceptance": "B1,A4. Generate hex8 boxes and consistent tetra splitting (e.g. six Kuhn/Freudenthal tetra per cuboid with globally compatible diagonal convention). Tag all six exterior groups. **Acceptance:** unit cube one cell gives 8 vertices, 1 hex volume 1 or 6 tets each volume 1/6; positive orientation, matching facets. 2x2x2 grid no internal cracks, total volume invariant, exterior area 6 for unit cube. Reversed extents, overflow and excessive resolution rejected. No geometric approximation silently admitted.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "B4",
+    "title": "Convex point sets and extruded solids",
+    "acceptance": "B2,B3. Implement bounded 2D/3D convex Delaunay and conforming extrusion of valid triangle mesh into tetrahedra with consistent prism-face diagonals across neighbors; units/groups propagated. **Acceptance:** convex fixture matches independent convex hull measure, all admitted vertices accounted for or explicit failure; coplanar/duplicate input diagnostics. Extrude area-12 annulus height 2 gives volume 24, hole remains void, top/bottom and side group measures match, shared faces conform. Reject zero height and unsupported twist/curved path. No arbitrary nonconvex point-cloud meshing claim.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "B5",
+    "title": "Generation quality and boundary gate",
+    "acceptance": "B1–B4. Unified meshing pipeline with cancellation/preflight, group coverage, domain residual and overlap checks where supported, deterministic ordering, generation diagnostics and comparison. **Acceptance:** analytic domain measures, boundary tags and connectivity verified across each generator; same-plan replay with recorded backend versions; alternative vertex order where contract permits; failed generation preserves project; generator outputs exercise all admitted cell types. Record unsupported domains and absent optional engines.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "C1",
+    "title": "Element and global quality",
+    "acceptance": "A4,B5. Implement measures, simplex mean ratios, edge ratio, min/max triangle angles, tetra dihedral angles with explicit convention, sampled scaled Jacobian diagnostics for quad/hex, aggregate stats/histograms by region; highlight invalid elements. **Acceptance:** regular triangle/tetra quality 1, unit orthogonal quad/hex Jacobian normalized 1, sliver/degenerate/inverted cases, metric scale invariance, no NaN in valid reports; independent formula comparison. Warped hex sampling labeled uncertified; no falsely positive validation. Report empty subsets explicitly.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "C2",
+    "title": "Mesh integrity and group audit",
+    "acceptance": "C1,A4. Classify duplicate cells, isolated points, repeated vertex indices, invalid orientation, nonmanifold incidence, boundary mismatch, planar overlap, component topology and group membership. Distinguish local validity, certified generator coverage and unchecked 3D global intersection. **Acceptance:** injected duplicate/inverted/overlap/orphan/nonmanifold fixtures with exact ID diagnostics; planar bowtie rejected; overlapping non-neighbor triangles caught; tetra shell outward orientation consistency and open-edge reporting. Validation cannot silently repair or label uncertified geometry solver-ready.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "C3",
+    "title": "Conforming triangular refinement",
+    "acceptance": "C2,B2. Uniform midpoint and marked-edge refinement with deterministic conformity closure, field transfer maps, boundary group inheritance, parent/child mapping, estimate and cancellation. **Acceptance:** one uniform triangle -> four triangles and six points; neighboring triangles share midpoint IDs; marked single triangle in two-triangle mesh has no hanging edges; affine nodal field exact on midpoints; extensive cell integral conserved and categorical data inherited; total area/group measures preserved. No failed/overbudget edit committed.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "C4",
+    "title": "Tetrahedral refinement",
+    "acceptance": "C2,B3. Uniform tet 1-to-8 template with global midpoint cache, deterministic octahedron diagonal, orientation, ancestry, group and field transfer; no arbitrary adaptive 3D promise. **Acceptance:** single regular tetra yields 8 positive children with correct total volume; neighboring tetra match refined shared faces; each boundary face -> four triangles; affine field and extensive amount preservation; repeat with permuted input order; bounded preflight on multilevel growth. Unsupported mixed-cell refinement refused explicitly.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "C5",
+    "title": "Safe repair and constrained smoothing",
+    "acceptance": "C1–C4. Explicit preview/apply for duplicate removal (with group/field conflict rule), orphan compaction, orientation correction, opt-in welding and quality-checked constrained Laplacian smoothing for supported planar triangle meshes; reversible revisions. **Acceptance:** deterministic remap and group preservation; conflict refusal; boundary and feature vertices fixed unless explicitly permitted; inversion-provoking proposal rejected/backtracked, accepted objective not worsened; no topology change on smoothing; preview hash equals applied plan; invalid edits leave prior mesh intact. Never fill holes, remove groups or weld by default.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "D1",
+    "title": "Canonical and VTU I/O",
+    "acceptance": "A5,C2. Lossless internal mesh format and VTU via allowlisted meshio path, explicit cell order/field mapping, bounded safe reader and type diagnostics. **Acceptance:** triangle, quad, tetra, hex and surface round-trip topology, coordinates, stable IDs, groups and fields where representable; exact canonical semantic parity; detect unsupported high-order and corrupt lengths; reject external XML references and decompression bombs. Any unavoidable metadata loss requires sidecar or explicit consent.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "D2",
+    "title": "Gmsh MSH and STL surface exchange",
+    "acceptance": "D1,B5. Supported MSH 2.2/4.1 linear-element import/export with physical/entity mapping, and STL surface geometry with explicit unit and vertex identity policy. **Acceptance:** independent hand-authored MSH fixtures preserve physical dimension and group IDs or report exact representability limits; STL closed tetra shell normals/area checked, units absent warning, no hidden welding; volume-to-STL requires explicit surface extraction and loss report. No claim that all meshio formats are supported.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "D3",
+    "title": "Field transfer and boundary contracts",
+    "acceptance": "C3,C4,D1. Typed point/cell/facet fields, linear nodal interpolation, parent-based constant intensive and measure-weighted extensive transfer, categorical inheritance, masks and explicit unsupported modes. Neutral boundary manifest with group IDs, dimensions, measures, element IDs and coordinate frame. **Acceptance:** affine scalar/vector reproduction, integral conservation, missing mask propagation, conflicting weld fields rejected; solver-neutral reader fixture uses only exported format spec, not AetherMesh internals. No nearest-neighbor transfer sold as conservative projection.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "D4",
+    "title": "Comparison and mesh study",
+    "acceptance": "C1,D3. Compare compatible geometry/domain units, cell counts, quality distribution, coverage and boundary measures; inspect refinement families and field error against analytical fixture; explicit index correspondence vs nearest-neighbor matching. **Acceptance:** identical baseline zero delta, incompatible units rejected unless explicit conversion, matched parent maps produce expected refinement ratios; min-quality failures remain visible; mesh convergence studies distinguish geometric/field interpolation errors from PDE solver error. No implied simulation validation.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "D5",
+    "title": "Neutral exchange and provenance gate",
+    "acceptance": "D1–D4. Format capability/loss matrix, explicit unit conversion, raw provenance, sidecar integrity, reference consumer script, complete CLI/API round-trip and research archive inputs. **Acceptance:** independent reader parses neutral artifacts and boundary groups, tampered sidecar fails, unsupported conversion produces no output without consent, roundtrip through MSH/VTU where declared, no other Aether packages installed. Preserve multi-group semantics or reject lossy export.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "E1",
+    "title": "Local workbench and editors",
+    "acceptance": "B5,C5,D5. Local loopback UI with project gallery, typed domain editor, parameter validation, import/preview, operation forms, revisions and capability diagnostics. Every admitted core operation runnable without code edits. **Acceptance:** native browser generates rectangle, imports mesh, runs validation, selects boundary group, saves/loads and edits; SDK parity using downloaded result hash; invalid parameter accessible errors; no external HTTP requests; bounded upload.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "E2",
+    "title": "Scientific visualization",
+    "acceptance": "E1,C1,C2. Interactive 2D wireframe/fill, 3D orbit/pan/zoom CPU-safe fallback, boundary and region colors, cell/node picking, invalid element overlays, quality histogram, scalar field coloring, slice/cut-plane intersection for supported tetra/hex representation with explicit limitations. **Acceptance:** selected ID matches numeric artifact; legend limits/units exact; no hiding invalid cells; slice unit cube at z=.5 yields area 1 using independent polygon area; view-only decimation flagged, full mesh remains authoritative; accessible keyboard controls and static export; native browser software rendering smoke.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "E3",
+    "title": "Editing, refinement and study UX",
+    "acceptance": "E1,E2,C5,D4. Preview/apply repair, inspect ancestry, refine marked triangles, before/after comparison, quality filters, groups/fields editor and undo through immutable revisions. **Acceptance:** user marks one triangle and sees conforming result; cancel repair preview leaves hash unchanged; undo restores previous exact mesh; incompatible comparison explained; group conflicts visible; no UI-specific algorithm duplication. Display failed quality gates prominently.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "E4",
+    "title": "Job lifecycle and recovery",
+    "acceptance": "E1–E3,A3. Bounded asynchronous local workers, progress, cancel at safe boundaries, revision leases, atomic result commit, recovery after restart, persisted error logs. **Acceptance:** queued cancellation, running cancellation at safe point, worker exception and interrupted/restart scenario; concurrent conflicting edits cannot overwrite; completed artifact survives; UI remains interactive on benchmark-sized job; heavy calls without safe interruption labeled. Limit process count/memory and reject full queue.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "E5",
+    "title": "Gallery and workstation gate",
+    "acceptance": "E1–E4. At least 20 editable examples spanning all admitted generators, cell families, field transfers, quality/repair, exchange and known-invalid diagnostic fixtures. Document expected analytic values and user walkthroughs. **Acceptance:** all gallery fixtures run to expected status, not all forced successful; representative native browser flows including import, refine, quality pick and export/replay; all operation families represented; no bundled unlicensed meshes; screenshots from actual results. Basic usability on 1280x720 and 1920x1080.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "F1",
+    "title": "Scientific reports and export",
+    "acceptance": "E5,D5. Canonical JSON, typed CSV quality tables, SVG/PNG mesh views/histograms, self-contained HTML reports with metric definitions, boundary legends, warnings, data and hashes; no remote font/CDN. **Acceptance:** regenerate charts from exported numeric data, verify count/measure parity, all admitted mesh types produce report, invalid cases carry diagnostics and cannot masquerade as certified; accessible textual tables, report opens offline; deterministic semantic roundtrip separate from pixel identity.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "F2",
+    "title": "Research bundles and replay",
+    "acceptance": "F1,E4. ZIP with schema, raw/derived artifact hashes, plan, exact library versions, budgets, seed, lineage and validated results; safe import, replay, mismatch explanation and optional animation of refinement trajectory via installed FFmpeg. **Acceptance:** tampered archive/manifest, zip traversal, missing entries, interrupted save and unsupported schema tests; replay same pinned environment with exact topology/group hashes or declared numerical tolerance; no bitwise guarantee across backend versions; optional animation absence tested, real encoding tested only when executable available. Core works without FFmpeg.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "F3",
+    "title": "Independent mathematical and adversarial qualification",
+    "acceptance": "A5,B5,C5,D5,E5,F1,F2. Build independent analytic/oracle/property tests; exact orientation rational checks, simplex measure, coverage/overlap, refinement conformity, group/field conservation, safe parser and browser/SDK parity. **Acceptance:** preserve minimized counterexamples; randomized fixed seeds plus adversarial near-degeneracy, highly scaled and malformed cases; audit every hard criterion and supported type; no wrapper-only tests. Independent reruns on critical fixtures and actual operation outputs, not self-comparison alone. Full native matrix at F5.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "F4",
+    "title": "Performance, documentation and packaging",
+    "acceptance": "F1–F3. Benchmarks: structured 100x100 quad/triangle grid, 20x20x20 tetra box, topology/quality on 100k cells, 10k triangle refine, VTU roundtrip and report export. Compare equivalent semantics, 1 warmup + at least 3 raw repeats, median/range, CPU/runtime/deps and peak RSS plus Python allocation caveat. Proposed target on declared mainstream x86-64 4-core/8GB reference: each standard workload <=10 s median, <=1 GiB peak process RSS, no crash; flag missed targets, diagnose and repair or record explicit user-approved deviation before closure. No fabricated timings or extrapolation from CI to user devices. Create graphical README with actual mesh/quality outputs, architecture diagram and native screenshot, install docs, MIT or rights-compatible license, notices/SBOM, known limits, neutral exchange spec. Build package wheel and wheelhouse instructions.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "F5",
+    "title": "Exact-revision release closure",
+    "acceptance": "F1–F4. Freeze candidate, run full Windows/Ubuntu x Python 3.11/3.12 native matrix, installed-wheel tests outside source tree, no-index install, dependency check, real Chromium interaction, local network guard, independent critical fixture reruns, CLI and bundle replay; publish exact SHA, command vectors, environment, JUnit results, screenshot hashes, wheel SHA-256, artifact inventory, dependency inventory, evidence ledger, release notes and checkpoint. **Acceptance:** all mandatory A1–F5 criteria verified; optional skips explicitly distinguished, missing mandatory features block closure; correct any failures and rerun affected full final gate on exact source; no main merge/tag without explicit user approval. Docs-only descendant distinguished from tested source; if metadata/README changes wheel contents, disclose package artifact distinction. Do not modify G–L scope or other repos.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "G1",
+    "title": "Qualified external mesher adapter",
+    "acceptance": "F5. Capability-probe a separately installed mature backend such as Gmsh, constrained subprocess/API lifecycle, isolated temp workspace, documented license and platform support, timeout/cancel and structured diagnostics. **Acceptance:** optional absent path, real installed backend mesh on both OS when qualified, invalid CAD/failed generation handling, no external network, no incompatible redistribution. Backend versions and provenance hashed.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "G2",
+    "title": "Parametric CAD and tagged boundaries",
+    "acceptance": "G1. Bounded primitives/boolean operations through qualified CAD engine, explicit BREP/STEP admitted subset, stable topology remapping/ambiguity reporting. **Acceptance:** box-minus-cylinder analytical volume within declared CAD/mesh approximation error, boundary group survival or explicit ambiguity; nonmanifold/failed booleans rejected. No arbitrary CAD script evaluation.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "G3",
+    "title": "Nonconvex tetrahedral domains",
+    "acceptance": "G1,G2. Mesh watertight bounded 3D solids with holes and cavities, region tags, size field; validate conformity, boundary approximation and positive elements. **Acceptance:** analytic cavity fixture, independent surface/volume checks and sampling with uncertainty, no elements in void, unsupported self-intersecting input diagnosed; quality targets reported, not guaranteed blindly.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "G4",
+    "title": "Boundary-layer and anisotropic generation",
+    "acceptance": "G3. Controlled near-wall layers, growth ratio and anisotropic metric where backend supports it; collision/termination diagnostics. **Acceptance:** flat-channel thickness and geometric layer growth match plan; impossible layer collision produces explicit failure, group normals and signed Jacobians checked; no hidden layer collapse.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "G5",
+    "title": "Generator qualification gate",
+    "acceptance": "G1–G4. Compare actual alternative backend quality/coverage on fixed fixtures with same domain, sizing constraints and units. **Acceptance:** reproducible benchmark records and failure cases, rights-reviewed artifacts, optional paths and native tests; no unsupported superiority claims; identify backend limits.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "H1",
+    "title": "Local tetrahedral adaptivity",
+    "acceptance": "F5,C4. Conforming bounded local tetra refinement with closure, lineage and field conservation; select known scheme rather than arbitrary splitting. **Acceptance:** marked region expands by declared closure, exact interface compatibility, volume/fields conserved and no hanging faces; adversarial edge configurations and termination bounds.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "H2",
+    "title": "Coarsening and hierarchy",
+    "acceptance": "H1,C3. Reverse only certified parent-child refinement groups, preserve conforming closure and boundary features, restrict field aggregation by semantics. **Acceptance:** refine/coarsen exact topology restore where admissible; reject incomplete sibling/neighbor groups and conflicting categorical data; total extensive field conserved.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "H3",
+    "title": "Error-driven adaptation",
+    "acceptance": "H1,D4. External scalar error indicators and metric fields, deterministic marking strategies with target budget, convergence bookkeeping. **Acceptance:** manufactured peaked field yields higher resolution where error indicator largest, exact marking threshold, budgets enforced, no claim of PDE a posteriori estimator validity without solver-specific proof.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "H4",
+    "title": "Feature-aware smoothing and remeshing",
+    "acceptance": "H1,G3. Surface/volume constrained optimization, explicit feature locks, displacement and approximation bounds, quality objective and rollback. **Acceptance:** sharp feature fixture preserved; accepted mesh valid under declared checks, quality objective monotone by accepted step, adversarial invalid candidate rejected; report local not global optimum.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "H5",
+    "title": "Adaptive qualification gate",
+    "acceptance": "H1–H4. Multi-cycle hierarchy, error/quality comparison, group/field lineage and resource stress. **Acceptance:** fixed seed and plan reproducibility, conservation at every step, recovery after interrupt, minimized pathological closure fixtures; measure growth and convergence honestly.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "I1",
+    "title": "Quadratic simplex representation",
+    "acceptance": "F5,A2. tri6/tet10 canonical node order, edge/face association and shape functions, separate geometry approximation and field order. **Acceptance:** partition of unity, nodal Kronecker property, affine reproduction, independent reference shape function checks; unsupported nonlinear validity not mislabeled.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "I2",
+    "title": "High-order Jacobian certification",
+    "acceptance": "I1. Reference mapping derivatives, quadrature and sufficient certified positivity (e.g. bounded polynomial/Bernstein subdivision where justified), explicit uncertain status. **Acceptance:** analytic affine maps, curved valid/invalid known examples, adversarial positive-sample interior inversion witness; no false certification and termination budget.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "I3",
+    "title": "Mixed and hybrid volume elements",
+    "acceptance": "I1,G3. Qualified wedge/pyramid and compatible triangle/quad/tet/hex interfaces, shape metrics, nonmatching interface status. **Acceptance:** canonical node-order roundtrip, facet incidence and analytic volumes, reject incompatible/hanging interfaces or label nonconforming for supported export only.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "I4",
+    "title": "Higher-order exchange and transfer",
+    "acceptance": "I1–I3,D3. Format-specific ordering maps, high-order interpolation and certified cell field transfer where admitted. **Acceptance:** independent reader and quadratic manufactured field; group preservation, explicit downgrade loss, no silent linearization; extensive conservation by qualified quadrature with tolerance.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "I5",
+    "title": "High-order qualification gate",
+    "acceptance": "I1–I4. Independent mappings/derivatives, inversion counterexamples, mixed interface consistency, browser/report representation accuracy. **Acceptance:** every newly admitted type exercised natively, uncertain validity remains uncertain; documented downstream reader limitations and full evidence mapping.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "J1",
+    "title": "Sparse and chunked topology",
+    "acceptance": "F5,A4. Chunked incidence extraction, compact CSR topology, streaming metrics, memory-budget planner and equivalence modes. **Acceptance:** exact semantic parity with core on small fixtures, bounded RSS on 1M-element benchmark, repeated face/nonmanifold classification across chunk boundaries, no O(N²) allocation.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "J2",
+    "title": "Spatial indexing and large-mesh queries",
+    "acceptance": "J1,C2. Qualified BVH/AABB or equivalent for nearest point, candidate intersections, point location and slice queries with explicit robust fallback. **Acceptance:** brute-force small-case oracle, boundary/tie behavior, worst-case clustered input and output-sensitive complexity recorded; never discard candidates falsely due to overflow.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "J3",
+    "title": "Partition and interface metadata",
+    "acceptance": "J1. Deterministic graph partition baseline, balanced cell counts, cut/ghost boundary metadata; optional mature partitioner after license audit. **Acceptance:** all cells assigned once, graph edge cuts independent count, ghost ownership and interface tags exact; disconnected graph and reproducibility tests. Not an MPI solver.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "J4",
+    "title": "Parallel local execution and out-of-core I/O",
+    "acceptance": "J1–J3,E4. Bounded CPU parallel workers, deterministic reductions, disk-backed chunks and safe checkpoints. **Acceptance:** identical semantics across worker counts, Windows spawn qualification, cancellation/restart and disk-full simulation; cap resource use; publish speedup only after equivalent workload parity and raw repeats.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "J5",
+    "title": "Scale qualification gate",
+    "acceptance": "J1–J4. Benchmark 1M-cell and larger admitted workloads with explicit reference hardware, memory, I/O and render preview. **Acceptance:** resource envelopes documented, output hash parity, no silent decimation of scientific data; regressions and unsupported limits published, no universal performance claim.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "K1",
+    "title": "Neutral mesh specification v2",
+    "acceptance": "F5,D5,I5. Versioned format with type declarations, topology/units/groups/fields, lineage and capabilities, forward/backward compatibility. **Acceptance:** standalone reference readers in Python and an additional language or independently written parser; corruption/migration/unknown field tests; no required Aether packages.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "K2",
+    "title": "Solver-oriented profiles",
+    "acceptance": "K1. Neutral FEM/FVM/surface analysis profiles with explicit boundary and region assignments, orientation and quality requirements; no solver implementation. **Acceptance:** reference fixture import by mature independent reader for each admitted profile, measure and group parity, reject incompatible cell type/order. Optional external consumer isolated; cannot block core install.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "K3",
+    "title": "Mesh study and uncertainty planning",
+    "acceptance": "K1,H5,D4. Reproducible sweep plans over resolution, sizing, method and quality with declared evaluation and failure policy; manufactured interpolation experiments. **Acceptance:** exact plan coverage, no dropped failed cells, expected convergence order on smooth analytic field where theory applies, distinguish discretization/geometry errors from solver convergence.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "K4",
+    "title": "Research and workflow interoperability",
+    "acceptance": "K1–K3. Neutral typed operation manifests, CLI/SDK batch interface and content-addressed artifacts usable by AetherData/Experiment/Notebook/Workflow without importing them. **Acceptance:** independent mock consumer with schema validation, no live backend/account required; compatible artifact roundtrip and explicit unavailable optional consumer handling.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "K5",
+    "title": "Interoperability qualification gate",
+    "acceptance": "K1–K4. Independent reader/writer parity, schema migration, evidence bundle and cross-tool provenance. **Acceptance:** exact lineage, unit/group/field consistency, incompatible profile rejects, no cross-repo modifications without approval. External interoperability claims name tested versions and capability limits.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "L1",
+    "title": "Advanced visualization and inspection",
+    "acceptance": "G5,H5,I5,J5,K5. LOD, clipping, exploded region views, curved element representation, multimesh comparison and reproducible view state. **Acceptance:** LOD visually labeled, authoritative pick IDs resolve full data, curved element approximation tolerance disclosed, native software fallback and static reports verified.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "L2",
+    "title": "Editable research pipelines",
+    "acceptance": "L1,K4. Local typed operation DAG for generate/validate/refine/export with branch comparisons and batch UI; avoid duplicating AetherWorkflow's cross-domain orchestrator. **Acceptance:** deterministic local DAG order, cycle rejection, failed node propagation, resume with input hashes, no arbitrary scripts in imported DAG.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "L3",
+    "title": "Plugin extension contracts",
+    "acceptance": "L2,G5,K5. Versioned trusted local adapter/metric/format registration, capabilities, schema checks and explicit trust model. **Acceptance:** unknown/incompatible plugin refused, host protects persisted artifacts, untrusted arbitrary code not executed through UI; documented installation and license policy. No sandbox promise for trusted in-process Python plugins.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "L4",
+    "title": "Native distribution and archival hardening",
+    "acceptance": "L1–L3. Rights-reviewed Windows/Ubuntu desktop packaging, offline dependency bundles, repairable install/uninstall, recovery and migration. **Acceptance:** native install/uninstall in clean environments, offline startup, no bundled unlicensed components, long-term archive restore and artifact integrity; signing claims only if performed.",
+    "status": "OPEN",
+    "evidence": []
+  },
+  {
+    "id": "L5",
+    "title": "Advanced final qualification",
+    "acceptance": "L1–L4. Re-audit all 60 subcampaigns and compatibility with initial contract; exact-SHA full native matrix, performance, rights review, independent interoperability, screenshot/artifact hashes and release report. **Acceptance:** mandatory criteria verified or explicit approved deviation, preserved negative results, no stale CI, no merge/tag without approval. Publish durable checkpoint and next roadmap only after evidence.",
+    "status": "OPEN",
+    "evidence": []
+  }
+]
