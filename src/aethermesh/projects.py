@@ -84,3 +84,12 @@ class Project:
         require(row is not None,"unknown revision")
         require(digest(json_bytes({"parent":row[0],"mesh":row[1],"plan":strict_json(row[2])}))==revision,"revision integrity failure","io_failure")
         return Mesh.decode(self.get(row[1]))
+
+    def history(self,limit=20):
+        with sqlite3.connect(self.db) as c:
+            rows=c.execute("SELECT id,parent,mesh,plan FROM revisions ORDER BY rowid DESC LIMIT ?",(limit,)).fetchall()
+        result=[]
+        for rid,parent,mesh,raw in rows:
+            plan=strict_json(raw)
+            result.append({"id":rid,"parent":parent,"mesh":mesh,"operation":plan.get("operation",plan.get("plan",{}).get("operation","save"))})
+        return result
