@@ -1,3 +1,6 @@
 # AetherMesh checkpoint
 
 Development branch `feature/a-f-core`. Exact master handoff preserved (blob `c2ca0ee68286b4ebd7ce865250ff41e04f655f52`). A1–D5 partial code exercised at `6c4e3a94e33a64d3d1417cb2c3a0f0572a709317`: scoped CI [47849523210](https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47849523210) succeeded, 38 tests passed, installed Python 3.11.18 Ubuntu wheel with no-index dependency install, pip check and doctor passed. Previous run 47849190024: 37 passed / 1 failed, meshio physical block mismatch repaired by bounded native MSH4.1 parsing. Earlier jobless runs are not test evidence. E1–E5 workbench, CPU Canvas, slices, async revision jobs, editable gallery committed at `1f828b8ec63c7efbdd20d85ab1c04be2028eea51`; scoped E test evidence pending. No package is fully VERIFIED yet; all acceptance anchors must be checked. Next F1. G–L remain OPEN; no merge/tag.
+
+- E scoped installed-wheel run [47850523744](https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47850523744): 41 passed, tested 8a309ebffd7739b66d6be9cda226878d9daecb16.
+- F1–F3 implementation committed; scoped verification pending. No package acceptance inferred from test count.
