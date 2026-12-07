@@ -7,7 +7,7 @@ from scipy.spatial import Delaunay, ConvexHull, QhullError
 from shapely import constrained_delaunay_triangles, union_all
 from shapely.geometry import Polygon
 from .contracts import Mesh, Group, MeshError, require, MAX_POINTS
-from .domains import DomainSpec, real, count, budget
+from .domains import DomainSpec, real, count, budget, limits
 from .topology import topology, cell_measures
 from .predicates import orientation
 
@@ -107,6 +107,9 @@ def polygon_mesh(spec):
         hole=Polygon(r)
         require(Polygon(clean[0]).contains(hole) and not Polygon(clean[0]).boundary.intersects(hole),"hole touches exterior")
         require(all(not hole.intersects(Polygon(other)) for other in clean[1:i]),"holes touch or overlap")
+    # A triangulation of a polygon with H holes, V boundary vertices, no Steiner
+    # vertices has V+2H-2 triangles (Euler characteristic). Bound before GEOS.
+    n=sum(map(len,clean));budget(n,n+2*(len(clean)-1)-2)
     tris=list(constrained_delaunay_triangles(shape).geoms)
     require(bool(tris),"empty triangulation","numerical_failure")
     points=sorted({tuple(v) for t in tris for v in list(t.exterior.coords)[:-1]})
@@ -128,7 +131,7 @@ def polygon_mesh(spec):
 
 def convex_mesh(spec):
     raw=spec.parameters["points"]
-    require(len(raw)<=MAX_POINTS,"point budget exceeded","resource_limit")
+    require(len(raw)<=limits()[0],"point budget exceeded","resource_limit")
     points=np.array([[real(v) for v in row] for row in raw])
     require(points.ndim==2 and points.shape[1] in (2,3) and len(points)>=points.shape[1]+1,"point cloud shape")
     d=points.shape[1];kind="tri3" if d==2 else "tet4"
@@ -155,11 +158,13 @@ def extrude_mesh(spec):
     require(not base.fields,"extrusion field policy unsupported","unsupported")
     require(base.unit==spec.unit,"unit mismatch")
     h=real(spec.parameters["height"]);require(h>0,"height must be positive")
+    n=len(base.points);budget(2*n,3*len(base.cells))
+    from .validate import validate
+    require(validate(base)["status"]=="ok","invalid extrusion base","topology_failure")
     t=topology(base);areas=cell_measures(base)
     require(not t["nonmanifold"] and not t["orientation_conflicts"] and np.all(areas>0),"invalid extrusion base","topology_failure")
     polys=[Polygon(base.points[c]) for c in base.cells]
     require(abs(sum(p.area for p in polys)-union_all(polys).area)<=1e-10*sum(p.area for p in polys),"overlapping base","topology_failure")
-    n=len(base.points);budget(2*n,3*len(base.cells))
     points=np.vstack([np.column_stack([base.points,np.full(n,z)]) for z in (0,h)])
     cells=[]
     for row in base.cells:

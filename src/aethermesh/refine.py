@@ -4,7 +4,7 @@ from itertools import combinations
 import math
 import numpy as np
 from .contracts import Mesh, Group, Field, MeshError, require, facet_keys, int_value
-from .domains import budget
+from .domains import budget, limits
 from .topology import cell_measures
 from .predicates import orientation
 from .validate import validate
@@ -118,7 +118,10 @@ def _once(mesh,strategy,marked,cancel):
         require(marked is None,"marked IDs supplied to uniform refinement")
         selected=ids
     split=sorted({edge(a,b) for i,row in zip(mesh.cell_ids,mesh.point_ids[mesh.cells]) if int(i) in selected for a,b in combinations(row,2)})
-    budget(len(mesh.points)+len(split),len(mesh.cells)*(8 if is_tet else 4))
+    # Each marked triangle with k split edges produces k+1 children.
+    split_set=set(split)
+    output_cells=len(mesh.cells)*8 if is_tet else sum(1+sum(edge(a,b) in split_set for a,b in combinations(row,2)) for row in mesh.point_ids[mesh.cells])
+    budget(len(mesh.points)+len(split),output_cells)
     require(max(map(int,mesh.point_ids))+len(split)<=2**63-1,"point ID exhaustion","resource_limit")
     require(max(map(int,mesh.cell_ids))+len(mesh.cells)*(8 if is_tet else 4)<=2**63-1,"cell ID exhaustion","resource_limit")
     lookup={int(i):j for j,i in enumerate(mesh.point_ids)}
@@ -178,7 +181,7 @@ def refine(mesh,strategy="uniform",levels=1,marked=None,cancel=None):
     require(strategy!="marked" or levels==1,"multilevel marked refinement requires explicit new marks","unsupported")
     if strategy=="uniform":
         factor=8 if mesh.cell_type=="tet4" else 4
-        require(len(mesh.cells)*factor**levels<=1_000_000,"multilevel cell budget exceeded","resource_limit")
+        require(len(mesh.cells)*factor**levels<=limits()[1],"multilevel cell budget exceeded","resource_limit")
     result=_once(mesh,strategy,marked,cancel)
     for _ in range(1,levels):
         nxt=_once(result.mesh,strategy,None,cancel)

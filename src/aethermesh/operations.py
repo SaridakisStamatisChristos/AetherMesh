@@ -51,17 +51,18 @@ class OperationResult:
         if include_mesh and self.mesh is not None:result["mesh"]=self.mesh.to_dict()
         return result
 
-def _import(p):
+def _import(p,byte_limit=MAX_BYTES):
     from .exchange import read_mesh
     require(set(p)<={"raw","sidecar","format","unit","coordinate_dimension","stl_vertex_policy"},"unknown import parameters")
     fmt=p.get("format","canonical");suffix={"canonical":".mesh","vtu":".vtu","gmsh22":".msh","gmsh41":".msh","stl":".stl"}.get(fmt)
     require(suffix is not None,"unsupported format","unsupported")
     try:
-        require(isinstance(p["raw"],str) and len(p["raw"])<=MAX_BYTES*2,"import exceeds budget","resource_limit")
+        require(isinstance(p["raw"],str) and len(p["raw"])<=4*((byte_limit+2)//3),"import exceeds budget","resource_limit")
         data=base64.b64decode(p["raw"],validate=True)
+        require(not p.get("sidecar") or isinstance(p["sidecar"],str) and len(p["sidecar"])<=4*((byte_limit+2)//3),"sidecar exceeds budget","resource_limit")
         side=base64.b64decode(p["sidecar"],validate=True) if p.get("sidecar") else None
     except (binascii.Error,TypeError) as exc:raise MeshError("invalid base64 import") from exc
-    require(len(data)<=MAX_BYTES and (side is None or len(side)<=MAX_BYTES),"import exceeds budget","resource_limit")
+    require(len(data)+(len(side) if side else 0)<=byte_limit,"import exceeds budget","resource_limit")
     with tempfile.TemporaryDirectory() as d:
         path=Path(d)/("input"+suffix);path.write_bytes(data)
         if side is not None:Path(str(path)+".aether.json").write_bytes(side)
@@ -74,7 +75,7 @@ def _execute(plan,mesh=None,cancel=None):
         if cancel and cancel():raise MeshError("cancelled","cancelled")
         if mesh is not None:
             require(plan.input_hash==mesh.digest,"input hash mismatch","conflict")
-            require(len(mesh.points)<=plan.budgets["points"] and len(mesh.cells)<=plan.budgets["cells"],"input operation budget exceeded","resource_limit")
+            require(len(mesh.points)<=plan.budgets["points"] and len(mesh.cells)<=plan.budgets["cells"] and len(mesh.encode())<=plan.budgets["bytes"],"input operation budget exceeded","resource_limit")
         else:require(plan.input_hash is None,"missing plan input","conflict")
         op=plan.operation;p=plan.parameters
         if op=="generate":
@@ -86,7 +87,7 @@ def _execute(plan,mesh=None,cancel=None):
         if op=="import":
             from .validate import validate
             require(mesh is None,"import takes no mesh input")
-            m,metrics=_import(p);r=validate(m);metrics["validation"]=r
+            m,metrics=_import(p,plan.budgets["bytes"]);r=validate(m);metrics["validation"]=r
             if r["status"]!="ok":return OperationResult(r["status"],signature,("Imported mesh rejected; raw evidence retained",),metrics)
             return OperationResult("ok",signature,metrics=metrics,mesh=m)
         if op=="gallery":
@@ -151,7 +152,9 @@ def _execute(plan,mesh=None,cancel=None):
 
 def execute(plan,mesh=None,cancel=None):
     """Enforce declared output budget and cancellation before a result can commit."""
-    result=_execute(plan,mesh,cancel)
+    from .domains import operation_limits
+    with operation_limits(plan.budgets["points"],plan.budgets["cells"]):
+        result=_execute(plan,mesh,cancel)
     if cancel and cancel():return OperationResult("cancelled",plan.signature(),("cancelled before publication",))
     if result.mesh is not None:
         m=result.mesh

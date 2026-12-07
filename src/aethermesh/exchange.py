@@ -457,7 +457,17 @@ def write_mesh(mesh,path,loss_policy="reject",fmt=None):
         with tempfile.TemporaryDirectory() as d:
             temp=Path(d)/"mesh.vtu"
             meshio.write(temp,meshio.Mesh(_padded(mesh),[(TYPES[mesh.cell_type],mesh.cells)],point_data=pd,cell_data=cd),file_format="vtu",binary=False)
-            data=bounded_read(temp);_validate_vtu(data)
+            data=bounded_read(temp)
+            # meshio's ASCII formatter may round binary64 values. Preserve
+            # exact round-trip values using the original arrays, not parsed text.
+            root=ET.fromstring(data);piece=root.find("./UnstructuredGrid/Piece")
+            def exact(array,values):
+                a=np.asarray(values)
+                if a.dtype.kind=="f":array.text="\n"+" ".join(format(float(v),".17g") for v in a.flat)+"\n"
+            exact(piece.find("./Points/DataArray"),_padded(mesh))
+            for a in piece.findall("./PointData/DataArray"):exact(a,pd[a.get("Name")])
+            for a in piece.findall("./CellData/DataArray"):exact(a,cd[a.get("Name")][0])
+            data=ET.tostring(root,encoding="utf-8",xml_declaration=True);_validate_vtu(data)
     elif fmt in ("gmsh22","gmsh41"):
         data=_msh_write(mesh,fmt);_msh_sections(data)
     else:data=_stl_write(mesh)
