@@ -10,3 +10,11 @@ Development branch `feature/a-f-core`. Exact master handoff preserved (blob `c2c
 - First full native candidate e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4: [run 47861903170](https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170), 0/4. Ubuntu both browser replay failures; Windows both UTF-8 logging harness failures. Preserve negative results.
 - Repaired candidate 03be9337c5406313c7c2ea4f641a700a61983e9d: [scoped 47862641900](https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900) 61 passed, 1 optional browser skip; [full native rerun 47862641704](https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704) in progress at snapshot. No claim of closure.
 - Strict audit: 1/30 verified, 23 partial, 5 failed, 1 blocked. See docs/QUALIFICATION_REPORT.md and docs/evidence/requirements.json. First dependency-ready repair A5 operation-specific preflight; then B4 strict extrusion parameters; E2 identity and invalid overlays; E5 gallery coverage; F2/F4/F5 evidence. All other partial anchors require targeted qualification. No merge/tag or G–L changes.
+
+
+## Corrective pass completed — 2026-12-07
+- Native frozen package source `b748d15329fdc599c7316002c99648b1ca72eae5`: [47869190485](https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47869190485), 4/4 green, 95 tests + 28 independent reruns each, all seven constrained hosted benchmarks pass.
+- Supplemental test-only source `946af9ac3fa8858a8c7cd8cc2d42374b0ab011cc`: [47869539138](https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47869539138), 100 passed, one intentional browser skip.
+- All known audited software failures repaired. Strict A1–F3 28 VERIFIED; F4 physical reference evidence outstanding (hosted constrained profile green), F5 BLOCKED solely by that release dependency. No user waiver inferred.
+- See [qualification report](docs/QUALIFICATION.md), [ledger](docs/evidence/requirements.json), [exact record](docs/evidence/qualification-b748d153.json), and [raw benchmark](docs/evidence/benchmark-b748d153.json).
+- Evidence-only commit after native source and supplemental tests. Main untouched; no tag; G–L OPEN unchanged.

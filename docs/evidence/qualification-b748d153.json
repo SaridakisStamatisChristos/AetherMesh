@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "master_handoff_blob": "c2ca0ee68286b4ebd7ce865250ff41e04f655f52",
+  "native_candidate": "b748d15329fdc599c7316002c99648b1ca72eae5",
+  "native_run": 47869190485,
+  "native_jobs": [
+    {
+      "job_id": 146803679098,
+      "environment": "qualify (ubuntu-latest, 3.11)",
+      "conclusion": "success",
+      "test_output": [
+        "2026-12-07T16:40:27.9901418Z 95 passed in 19.21s",
+        "2026-12-07T16:40:29.8347927Z 28 passed in 1.48s"
+      ],
+      "hashes": [
+        "EVIDENCE_HASH dist/aethermesh-0.1.0.dev0-py3-none-any.whl d18b07b8aad0c6dbb413f86d031a9681094b65d7e9fa7b827c0377801b19ed7d 73106",
+        "EVIDENCE_HASH evidence/benchmark-log.txt 24d14fc853e35e81c235f2079bb20ae13b091a1eda85b8c0fee065b3c2b604e2 3079",
+        "EVIDENCE_HASH evidence/benchmark.json ecb5be15a5201e02788024f9bd8f85526e8ef7e82364066337b508973e44e5bd 4723",
+        "EVIDENCE_HASH evidence/commands.jsonl e155f20f589f14f23ee3e7499cdd2d63478013d5e1688c18a5d431ad2d3724ff 3352",
+        "EVIDENCE_HASH evidence/dependencies.txt 5faeb3c1bb3c54aebf128a6a2e54f25e4ab2402f76c70f4a949ba75e373e8526 397",
+        "EVIDENCE_HASH evidence/dependency-inventory.json b115f2779e831961f08b41cd4892fe3981c34b01b4865ee214108f905f3d34e9 425020",
+        "EVIDENCE_HASH evidence/doctor.json 468db7b860f70a57b206bd6ff12e2cea34f37ccc4b49c43f0573d2c61dc32dfc 727",
+        "EVIDENCE_HASH evidence/graphics/annulus/histogram.png 26e2626c16d239956f170d6ba29dc734fb583c24155a7d01445b5653b2f223aa 21889",
+        "EVIDENCE_HASH evidence/graphics/annulus/histogram.svg 169dae0985c87b72d8c6335c3145e46c849e3933eae2190705d3bb69984a1594 31241",
+        "EVIDENCE_HASH evidence/graphics/annulus/manifest.json cb1d61493a6906ead261f4b6e0540424958c9c20bf74418fe0ea6d271cc2d40d 856",
+        "EVIDENCE_HASH evidence/graphics/annulus/mesh.png 6315e3e883a56019cecd7e4c5383455e3e935d94b9256ad68023bd67de1ae476 25103",
+        "EVIDENCE_HASH evidence/graphics/annulus/mesh.svg 85ce4bdb0cbfcd9dfcb7f04e0099d91bfd009e23fef43ac4e3dbebc4e1b804e8 21898",
+        "EVIDENCE_HASH evidence/graphics/annulus/quality.csv 0c3009d4e8ae8180170ec13d7a0351005c391652216669a3daca77e9b0130a9c 710",
+        "EVIDENCE_HASH evidence/graphics/annulus/report.html ef638f2001c60dff8009b1fb7404c30c396dcc7f7e381115c02531af2b42764d 69444",
+        "EVIDENCE_HASH evidence/graphics/annulus/report.json 719f06701a35e55bd4147c689afc3aefa3fa35be91e824b7ecf65a8de3062149 6971",
+        "EVIDENCE_HASH evidence/graphics/tetra/histogram.png 73ee0b576fc1138e4faed7eef36a2fcd9d02d47cc758174e8f86265306f3e099 22153",
+        "EVIDENCE_HASH evidence/graphics/tetra/histogram.svg fe0e1295797912a05cffeb19944dfe97017832e6874871587f6db65e90c0e407 28976",
+        "EVIDENCE_HASH evidence/graphics/tetra/manifest.json 03a8867e468a8437ff3c4b125c66fab3adacf4aca55da7be9e76cd2a19fa4ed3 860",
+        "EVIDENCE_HASH evidence/graphics/tetra/mesh.png 8d72a650c7d08a4ab686b9487f04be252af61225c1b4bac70892145ffa8f550f 134971",
+        "EVIDENCE_HASH evidence/graphics/tetra/mesh.svg 0892489b6f104883e5820e4c0fd6548675197a31280195d3d013b4a87e6457e0 34099",
+        "EVIDENCE_HASH evidence/graphics/tetra/quality.csv 8f6e6457ce7cfd92d6ccd2bbb253ab9137e238ac954c05f9d6b3ead8fcf0a74f 4474",
+        "EVIDENCE_HASH evidence/graphics/tetra/report.html 2a652d7959988688f513ebcf7e5ef672b945f4ed5628fdf7eaf19111d3c09271 235230",
+        "EVIDENCE_HASH evidence/graphics/tetra/report.json 87fb248d31ed1d66b03f8c5db90f65e31eb62431503494885c475ca1a80c2977 28530",
+        "EVIDENCE_HASH evidence/graphics-log.txt e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+        "EVIDENCE_HASH evidence/independence.txt e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+        "EVIDENCE_HASH evidence/independent-junit.xml 8f14c7d15d3f7533006ae852e3f22edfa95aaa2cd22d4a8f2d438f6aac906a63 3311",
+        "EVIDENCE_HASH evidence/independent.txt 31610dd79e65354f944f00338de4d6449556b60e38958ccc7e1ef7d034d8b3f8 99",
+        "EVIDENCE_HASH evidence/installed-path.txt 343d492a56d46651683bce18aa02a3b6474e75164d18828cd82272bcc445e22f 112",
+        "EVIDENCE_HASH evidence/junit.xml b2b4e7e3695e96e228e48c6da8d08d3b5a8b5824fab18eb02b53fe1a1c1ac98b 9689",
+        "EVIDENCE_HASH evidence/pip-check.txt 9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09 30",
+        "EVIDENCE_HASH evidence/pytest.txt e86d1f88154cb1f76f0a4f92a7a6c8cb911531afa5895ecabd827e00e6907be4 180",
+        "EVIDENCE_HASH evidence/workbench-1280.png 6f06a8bad03c69b002364e33a7ba7f5c5cf9871b727292d645a0d01e9113b7e9 181136",
+        "EVIDENCE_HASH evidence/workbench-1920.png 65ca4d995b8666b6958db902abf0c89c426348c198ba5eee31093e13b4f5c02f 215499"
+      ]
+    },
+    {
+      "job_id": 146803679650,
+      "environment": "qualify (ubuntu-latest, 3.12)",
+      "conclusion": "success",
+      "test_output": [
+        "2026-12-07T16:40:41.5228742Z 95 passed in 25.51s",
+        "2026-12-07T16:40:43.8065341Z 28 passed in 1.98s"
+      ],
+      "hashes": [
+        "EVIDENCE_HASH dist/aethermesh-0.1.0.dev0-py3-none-any.whl 7a9063578d3e81a3eba1d31ac3cf94ed6e5681406fab2c04b4eb77e32cfd5aa0 73106",
+        "EVIDENCE_HASH evidence/commands.jsonl dec9374ca6149e4016b1fae2043c8c5dfce6d55c2fcc4ea6e3bae67d2e20d733 2821",
+        "EVIDENCE_HASH evidence/dependencies.txt 89324cb746327017863d00c5895a968875b9eb5c44c35320fb534f438cad1c56 397",
+        "EVIDENCE_HASH evidence/dependency-inventory.json a30e1c063a29e357826e4b6a7c45300b3ef9c4d7c523b59c832f5702c5d35124 419469",
+        "EVIDENCE_HASH evidence/doctor.json 829eb0fb67091c90bf90224447bce8954d3e6d0c435065a89f55ef6039f4335a 727",
+        "EVIDENCE_HASH evidence/independence.txt e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+        "EVIDENCE_HASH evidence/independent-junit.xml ed1458686c95549bedb54d3d228a8f041df6dbb3ce0dce8d4369760072829fcc 3311",
+        "EVIDENCE_HASH evidence/independent.txt 2af6f476616ce1c6e2f0dc94297e6d253a757789bb4a1873bc58ac625bda5da6 99",
+        "EVIDENCE_HASH evidence/installed-path.txt 0feb4eba57fe30c66a08ed4f773584d3d0c712ef714a2df926b03e4fc6aa8566 112",
+        "EVIDENCE_HASH evidence/junit.xml 253c2f074790666f8f790be0bb92f3ac922a545ea1fc1d1dc7d7687c8362ecbd 9690",
+        "EVIDENCE_HASH evidence/pip-check.txt 9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09 30",
+        "EVIDENCE_HASH evidence/pytest.txt 90c072d4fbc4b89315eeb48aa7d41e59524d50e57c9452a91e2e289d924deb0b 180",
+        "EVIDENCE_HASH evidence/workbench-1280.png c7baeacc6a57fcabf349c38616a1a8758c0b882f375dd9651c043d2b87ff74d4 181379",
+        "EVIDENCE_HASH evidence/workbench-1920.png 42da444a8dffd8265f8abf84672dcb156a737cc99dbadea63fa4072dbd6b9214 215233"
+      ]
+    },
+    {
+      "job_id": 146803679692,
+      "environment": "qualify (windows-latest, 3.12)",
+      "conclusion": "success",
+      "test_output": [
+        "2026-12-07T16:41:44.3126741Z 95 passed in 49.73s",
+        "2026-12-07T16:41:50.3285828Z 28 passed in 5.61s"
+      ],
+      "hashes": [
+        "EVIDENCE_HASH dist/aethermesh-0.1.0.dev0-py3-none-any.whl e52186047e60295f0ec96f6529ac148ef6bb5a2bd50dce773240901663bcd9dd 73464\r",
+        "EVIDENCE_HASH evidence/commands.jsonl 700c1081cc84d5208b82098cdbae3f3e50f01c021faca70013fda340ae324d5f 3080\r",
+        "EVIDENCE_HASH evidence/dependencies.txt 38b5ca2b3bf6b1b3a0bd7b957a09194b4ed158ce7e110906c44a7b96ad5a743a 438\r",
+        "EVIDENCE_HASH evidence/dependency-inventory.json 368b5cf751a62227a12935d43d8aaca3c119704c16a6f6f32717397497a2d73f 437647\r",
+        "EVIDENCE_HASH evidence/doctor.json d63fe5abec514da103e5a3cb7a53eb3b7e409222b0b3b7e4067325e07a9048b5 782\r",
+        "EVIDENCE_HASH evidence/independence.txt e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0\r",
+        "EVIDENCE_HASH evidence/independent-junit.xml 6ffa4e19d2597ed2281c69d1975c7a206daa87934d2d43dc25b8315f74ab0790 3311\r",
+        "EVIDENCE_HASH evidence/independent.txt 2b92e5fc5fc12b0dbd6a8b440e12a3a4e2d24a19896ede4053025bce5094aefe 101\r",
+        "EVIDENCE_HASH evidence/installed-path.txt 0795ba6c6acc4b053bf73b99e0d7f8b375b657d470b67303e76d9f92374e08a3 89\r",
+        "EVIDENCE_HASH evidence/junit.xml 09905975460722995070dc7777b83c612a3ed99a302246c052e56d8b425f9fa9 9691\r",
+        "EVIDENCE_HASH evidence/pip-check.txt 672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf 31\r",
+        "EVIDENCE_HASH evidence/pytest.txt d871a38fbd4f3eeaf3accb32e21386ebb3e0581a41216f56bb6c9a49072d2a7c 183\r",
+        "EVIDENCE_HASH evidence/workbench-1280.png b093d263b8e21227b2aaf848e0ef8ac7725786fe30831c893c4140822a8a1d54 117819\r",
+        "EVIDENCE_HASH evidence/workbench-1920.png 9f77929d2674ade185546750b23d20d55a056bc65cf9c50ca6dc3f86dd728634 144221\r"
+      ]
+    },
+    {
+      "job_id": 146803679767,
+      "environment": "qualify (windows-latest, 3.11)",
+      "conclusion": "success",
+      "test_output": [
+        "2026-12-07T16:41:32.0476657Z 95 passed in 40.99s",
+        "2026-12-07T16:41:37.2715293Z 28 passed in 4.81s"
+      ],
+      "hashes": [
+        "EVIDENCE_HASH dist/aethermesh-0.1.0.dev0-py3-none-any.whl e1c4205e23df886d608e514f33fb719022ae986cb0e049ebbcd9a1ba764c9e22 73464\r",
+        "EVIDENCE_HASH evidence/commands.jsonl b2961da79c4516b49ee21ab6dde530b8bb83abb48e239a3e9a07d6ba801eee74 3078\r",
+        "EVIDENCE_HASH evidence/dependencies.txt 9a34c7a5806f1999afd6f0aec3c0c99ddb177fef3136f156a23d4734e79554bf 438\r",
+        "EVIDENCE_HASH evidence/dependency-inventory.json b17ec860f1e500590e92fe9bb9a43d9fe956e6ec6d9e3f70d87f56df59f8394b 442724\r",
+        "EVIDENCE_HASH evidence/doctor.json 2ffb25515938e2eed1231c60f7fb2fed2669fb509b1a0ad77481bd14821ee728 772\r",
+        "EVIDENCE_HASH evidence/independence.txt e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0\r",
+        "EVIDENCE_HASH evidence/independent-junit.xml 329e8834cb1c99539c2f0f0ecfcf4c8c6f899368cb7a8bd9914d71d1bc4d8aee 3311\r",
+        "EVIDENCE_HASH evidence/independent.txt 8c18140d3b1d4bcfe732f6649286268941b4e07b4078578aa7732d4022f6010a 101\r",
+        "EVIDENCE_HASH evidence/installed-path.txt 0795ba6c6acc4b053bf73b99e0d7f8b375b657d470b67303e76d9f92374e08a3 89\r",
+        "EVIDENCE_HASH evidence/junit.xml 75730d3a9884ee2407d79aafd1ae1a2da9d94e7fbfbf076f6e3c4d4da47e71da 9690\r",
+        "EVIDENCE_HASH evidence/pip-check.txt 672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf 31\r",
+        "EVIDENCE_HASH evidence/pytest.txt 60e568ca94ad598366b13c91c9aca5bde28552440793ec28a9ce31bd798b8f04 183\r",
+        "EVIDENCE_HASH evidence/workbench-1280.png 577c990e580e1551e95c6cec39585244a03f60d4daccb9726ce31ec74e88330d 117972\r",
+        "EVIDENCE_HASH evidence/workbench-1920.png 4a65f67373cfb47267e3923cdb0b555f17214a1e251b90b8bd70b181c607d1a4 143887\r"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16082266670,
+      "name": "qualification-ubuntu-latest-py3.12",
+      "sha256": "sha256:3649108a9b45f19990675ff3797540bf3680cf301c7ab33c7e5ac23b48947385",
+      "size_bytes": 580154,
+      "expires_at": "2027-03-07T16:39:37Z",
+      "url": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47869190485/artifacts/16082266670"
+    },
+    {
+      "id": 16082073880,
+      "name": "qualification-windows-latest-py3.12",
+      "sha256": "sha256:2ab80a3ebbe1a067c119f2dcccf14dc306a522cab3ada9352fc186a083df6bd5",
+      "size_bytes": 453884,
+      "expires_at": "2027-03-07T16:39:37Z",
+      "url": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47869190485/artifacts/16082073880"
+    },
+    {
+      "id": 16081357785,
+      "name": "qualification-ubuntu-latest-py3.11",
+      "sha256": "sha256:9e5411e1d527116b968f519074e0f175c151255d9b76bf6f810357309c6f0e1d",
+      "size_bytes": 1001233,
+      "expires_at": "2027-03-07T16:39:37Z",
+      "url": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47869190485/artifacts/16081357785"
+    },
+    {
+      "id": 16080813562,
+      "name": "qualification-windows-latest-py3.11",
+      "sha256": "sha256:d7fd4d1e6393525d6b6cf62b2b19ae9fa578ef3d58674c64341f96533af0d7e5",
+      "size_bytes": 454999,
+      "expires_at": "2027-03-07T16:39:37Z",
+      "url": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47869190485/artifacts/16080813562"
+    }
+  ],
+  "supplemental": {
+    "source": "946af9ac3fa8858a8c7cd8cc2d42374b0ab011cc",
+    "run": 47869539138,
+    "job": 146804931949,
+    "passed": 100,
+    "skipped": 1,
+    "scope": "Linux installed-wheel; browser intentional skip, covered by full native matrix; tests-only descendant"
+  },
+  "benchmark_path": "docs/evidence/benchmark-b748d153.json",
+  "benchmark_git_blob": "5c88f29f37d748df3c2223e478e81a0e97b81a5d",
+  "previous_runs": [
+    {
+      "run": 47861903170,
+      "result": "failed: browser replay and Windows UTF-8 harness"
+    },
+    {
+      "run": 47862641704,
+      "result": "native scientific tests green; Ubuntu 3.11 VTU precision benchmark failed"
+    },
+    {
+      "run": 47867163935,
+      "result": "4/4 green, 89 tests and 22 independent reruns each; 7/7 hosted workloads"
+    },
+    {
+      "run": 47868308920,
+      "result": "4/4 green, 94 tests and 27 independent reruns each; 7/7 hosted workloads"
+    }
+  ],
+  "closure": {
+    "verified": 28,
+    "partial": [
+      "F4"
+    ],
+    "blocked": [
+      "F5"
+    ],
+    "advanced": "G–L OPEN unchanged",
+    "limitations": [
+      "Physical reference device unavailable; affinity/address-space cap does not reproduce physical hardware.",
+      "Memory preflight is conservative estimate, not guaranteed RSS cap.",
+      "Socket and browser guard are not an OS-level air gap.",
+      "Supplemental test-only revision has no new full native matrix; native package source is b748d153."
+    ]
+  }
+}
