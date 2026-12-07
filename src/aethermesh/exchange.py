@@ -14,6 +14,7 @@ from .contracts import Mesh, Field, Group, MeshError, require, strict_json, json
 from .projects import atomic_write, bounded_read
 from .topology import oriented_incidence
 from .validate import validate
+from .domains import budget as operation_budget, limits
 
 TYPES={"line2":"line","tri3":"triangle","quad4":"quad","tet4":"tetra","hex8":"hexahedron"}
 REVERSE={v:k for k,v in TYPES.items()}
@@ -64,7 +65,7 @@ def _validate_vtu(data):
     piece=root.find("./UnstructuredGrid/Piece")
     try:p,c=int(piece.get("NumberOfPoints","-1")),int(piece.get("NumberOfCells","-1"))
     except ValueError as exc:raise MeshError("bad VTU counts") from exc
-    require(0<p<=MAX_POINTS and 0<c<=MAX_CELLS,"VTU resource budget","resource_limit")
+    operation_budget(p,c)
     points=piece.find("./Points/DataArray")
     require(points is not None and len((points.text or "").split())==3*p,"VTU point length mismatch")
     cell_arrays=piece.findall("./Cells/DataArray")
@@ -140,6 +141,7 @@ def _read_stl(data,unit,policy):
             require(a[:2]==["facet","normal"] and len(a)==5 and b==["outer","loop"] and f==["endloop"] and g==["endfacet"],"invalid STL facet")
             require(all(v[0]=="vertex" and len(v)==4 for v in (c,d,e)),"invalid STL vertex")
             normals.append(tuple(map(float,a[2:])));triangles.append([tuple(map(float,v[1:])) for v in (c,d,e)])
+    operation_budget(3*len(triangles),len(triangles))
     points=[];cells=[];lookup={}
     for triangle,normal in zip(triangles,normals):
         require(np.isfinite(triangle).all() and np.isfinite(normal).all(),"nonfinite STL")
@@ -306,7 +308,7 @@ def _meshio_read(data,fmt,unit,coordinate_dimension=None):
         path=Path(d)/("input"+suffix);path.write_bytes(data)
         try:m=meshio.read(path,file_format=backend)
         except Exception as exc:raise MeshError("meshio rejected admitted input: "+str(exc)) from exc
-    require(0<len(m.points)<=MAX_POINTS,"point budget","resource_limit")
+    require(0<len(m.points)<=limits()[0],"point budget","resource_limit")
     require(all(b.type in REVERSE or b.type=="vertex" for b in m.cells),"unsupported cell type","unsupported")
     dims=[0 if b.type=="vertex" else DIM[REVERSE[b.type]] for b in m.cells]
     require(bool(dims) and max(dims)>0,"no admitted cells")
@@ -315,7 +317,7 @@ def _meshio_read(data,fmt,unit,coordinate_dimension=None):
     kinds={m.cells[i].type for i in primary}
     require(len(kinds)==1,"mixed top-dimensional types unsupported","unsupported")
     kind=REVERSE[next(iter(kinds))]
-    require(sum(len(m.cells[i].data) for i in primary)<=MAX_CELLS,"cell budget","resource_limit")
+    operation_budget(len(m.points),sum(len(m.cells[i].data) for i in primary))
     cells=np.concatenate([m.cells[i].data for i in primary],axis=0)
     points=np.asarray(m.points)
     require(np.isfinite(points).all(),"nonfinite meshio coordinates")

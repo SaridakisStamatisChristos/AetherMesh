@@ -74,16 +74,18 @@ def _execute(plan,mesh=None,cancel=None):
     try:
         if cancel and cancel():raise MeshError("cancelled","cancelled")
         if mesh is not None:
+            from .domains import budget
+            budget(len(mesh.points),len(mesh.cells))
             require(plan.input_hash==mesh.digest,"input hash mismatch","conflict")
             require(len(mesh.points)<=plan.budgets["points"] and len(mesh.cells)<=plan.budgets["cells"] and len(mesh.encode())<=plan.budgets["bytes"],"input operation budget exceeded","resource_limit")
         else:require(plan.input_hash is None,"missing plan input","conflict")
         op=plan.operation;p=plan.parameters
         if op=="generate":
-            from .domains import DomainSpec
+            from .domains import DomainSpec, estimate_resources
             from .generate import generate
             require(mesh is None,"generation takes domain parameters only")
             m=generate(DomainSpec(**p),cancel=cancel)
-            return OperationResult("ok",signature,metrics={"points":len(m.points),"cells":len(m.cells),"measure":float(sum(cell_measures(m))),"generation_scope":"structured templates, constrained polygon coverage, convex hull or prism partition"},mesh=m)
+            return OperationResult("ok",signature,metrics={"points":len(m.points),"cells":len(m.cells),"measure":float(sum(cell_measures(m))),"resource_estimate":estimate_resources(len(m.points),len(m.cells)),"generation_scope":"structured templates, constrained polygon coverage, convex hull or prism partition"},mesh=m)
         if op=="import":
             from .validate import validate
             require(mesh is None,"import takes no mesh input")
@@ -95,7 +97,7 @@ def _execute(plan,mesh=None,cancel=None):
             require(mesh is None,"gallery takes no input mesh")
             require(set(p)<={"name","definition"},"unknown gallery parameters")
             result=run_example(p["name"],p.get("definition"),cancel=cancel)
-            return OperationResult("ok",signature,metrics={"steps":result["steps"],"expected":result["expected"]},mesh=result["mesh"])
+            return OperationResult(result["expected"],signature,metrics={"steps":result["steps"],"expected":result["expected"]},mesh=result["mesh"])
         require(mesh is not None,"operation requires input mesh")
         if op=="topology":
             require(not p,"unexpected parameters")
@@ -171,7 +173,7 @@ def _execute(plan,mesh=None,cancel=None):
 def execute(plan,mesh=None,cancel=None):
     """Enforce declared output budget and cancellation before a result can commit."""
     from .domains import operation_limits
-    with operation_limits(plan.budgets["points"],plan.budgets["cells"]):
+    with operation_limits(plan.budgets["points"],plan.budgets["cells"],plan.budgets["bytes"]):
         result=_execute(plan,mesh,cancel)
     if cancel and cancel():return OperationResult("cancelled",plan.signature(),("cancelled before publication",))
     if result.mesh is not None:

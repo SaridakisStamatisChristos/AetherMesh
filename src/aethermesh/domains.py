@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import math
 from contextvars import ContextVar
 from contextlib import contextmanager
-from .contracts import require, UNITS, int_value, MAX_POINTS, MAX_CELLS
+from .contracts import require, UNITS, int_value, MAX_POINTS, MAX_CELLS, MAX_BYTES
 
 def real(x):
     require(type(x) in (float,int) and math.isfinite(x),"expected finite real")
@@ -13,17 +13,29 @@ def count(x):
     require(int_value(x) and 1<=x<=MAX_CELLS,"invalid resolution")
     return int(x)
 
-_limits=ContextVar("mesh_operation_limits",default=(MAX_POINTS,MAX_CELLS))
+_limits=ContextVar("mesh_operation_limits",default=(MAX_POINTS,MAX_CELLS,MAX_BYTES))
+MAX_ESTIMATED_WORKING_SET=1024**3
 @contextmanager
-def operation_limits(points,cells):
+def operation_limits(points,cells,byte_limit=MAX_BYTES):
     old=_limits.get()
-    token=_limits.set((min(old[0],points),min(old[1],cells)))
+    token=_limits.set((min(old[0],points),min(old[1],cells),min(old[2],byte_limit)))
     try:yield
     finally:_limits.reset(token)
 def limits():return _limits.get()
+def estimate_resources(points,cells):
+    """Conservative screening model, not an operating-system RSS guarantee."""
+    # Account for Python incidence/quality records, candidate buffers, and native
+    # arrays. Coefficients deliberately exceed measured 100k-cell per-item costs.
+    return {"points":points,"cells":cells,"facet_upper_bound":6*cells,"edge_upper_bound":12*cells,
+            "minimum_json_bytes":5*points+7*cells+128,
+            "estimated_working_set_bytes":128*1024**2+256*points+3500*cells}
 def budget(points,cells):
-    p,c=limits()
+    p,c,b=limits()
     require(0<points<=p and 0<cells<=c,"mesh budget exceeded","resource_limit")
+    estimate=estimate_resources(points,cells)
+    require(estimate["minimum_json_bytes"]<=b,"minimum output exceeds byte budget","resource_limit")
+    require(estimate["estimated_working_set_bytes"]<=MAX_ESTIMATED_WORKING_SET,
+            "estimated working set exceeds conservative 1 GiB limit","resource_limit")
 
 @dataclass(frozen=True)
 class DomainSpec:

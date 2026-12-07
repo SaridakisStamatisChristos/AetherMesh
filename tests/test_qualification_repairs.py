@@ -116,3 +116,13 @@ def test_animation_optional(tmp_path,monkeypatch):
     monkeypatch.setattr("shutil.which",lambda n:None)
     with pytest.raises(MeshError,match="unavailable"):animate_refinement(m,tmp_path/"absent.mp4")
     assert not (tmp_path/"absent.mp4").exists()
+
+def test_estimated_memory_and_minimum_byte_preflight(monkeypatch):
+    from aethermesh.domains import estimate_resources,budget
+    assert estimate_resources(50000,100000)["estimated_working_set_bytes"]<1024**3
+    with pytest.raises(MeshError,match="working set"):budget(500000,1000000)
+    import importlib
+    g=importlib.import_module("aethermesh.generate")
+    monkeypatch.setattr(g,"axis",lambda *a,**k:pytest.fail("allocation before byte rejection"))
+    plan=OperationPlan("generate",parameters={"kind":"rectangle","parameters":{"width":1,"height":1,"nx":100,"ny":100}},budgets={"points":20000,"cells":30000,"bytes":100})
+    assert execute(plan).status=="resource_limit"

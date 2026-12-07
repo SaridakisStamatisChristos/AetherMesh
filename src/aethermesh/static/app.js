@@ -2,12 +2,28 @@
 const $=id=>document.getElementById(id);
 let submitting=false,state=null,job=null,selected=null,rotation=[-.42,.64],zoom=1,pan=[0,0],drag=null,screen=[],nodeScreen=[];
 const templates={generate:{kind:"rectangle",cell_type:"tri3",unit:"m",parameters:{width:2,height:1,nx:12,ny:6}},validate:{},quality:{},topology:{},measure:{},refine:{strategy:"uniform",levels:1},repair_preview:{duplicates:true,orphans:true,orient:true},repair:{duplicates:true,orphans:true,orient:true,expected_plan_hash:"paste preview hash"},smooth:{max_displacement:.05,iterations:3},metadata:{groups:[],fields:[]},boundary:{},convert_units:{target:"mm"},compare:{other:{}},slice:{axis:"z",value:.5},extract_surface:{},exchange_roundtrip:{format:"vtu"},study:{field_name:"f",coefficients:[2,-3],intercept:1},gallery:{name:"rectangle-tri"}};
-const stringify=x=>JSON.stringify(x,null,2);
+// Preserve exact integer lexemes for metadata and diagnostic JSON. Modern
+// Chromium exposes the primitive's source to the reviver. Older browsers fail
+// explicitly on unsafe integers rather than silently rounding an identifier.
+const parse=s=>JSON.parse(s,(k,v,ctx)=>{
+ if(typeof v==="number"&&Number.isInteger(v)&&!Number.isSafeInteger(v)){
+  if(!ctx?.source)throw Error("Browser lacks lossless large-integer JSON parsing");
+  if(/^-?\d+$/.test(ctx.source))return BigInt(ctx.source);
+ }
+ return v;
+});
+const stringify=x=>JSON.stringify(x,(k,v)=>{
+ if(typeof v==="bigint"){
+  if(typeof JSON.rawJSON!=="function")throw Error("Browser lacks lossless large-integer JSON writing");
+  return JSON.rawJSON(v.toString());
+ }
+ return v;
+},2);
 function output(x){$("result").textContent=stringify(x)}
 function setStatus(s){$("status").textContent=s}
 async function request(path,data){
- const options=data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Aether-Token":state.csrf},body:JSON.stringify(data)};
- const response=await fetch(path,options);const json=await response.json();if(!response.ok)throw Error(stringify(json));return json;
+ const options=data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Aether-Token":state.csrf},body:stringify(data)};
+ const response=await fetch(path,options);const json=parse(await response.text());if(!response.ok)throw Error(stringify(json));return json;
 }
 function options(select,items,first){const previous=select.value;select.replaceChildren();if(first!==undefined)select.add(new Option(first,""));for(const item of items)select.add(new Option(item.label,item.value));if(Array.from(select.options).some(o=>o.value===previous))select.value=previous;}
 async function refresh(){
@@ -46,12 +62,12 @@ function draw(){
 function hist(){const [ctx,w,h]=canvasSize($("hist"));const q=state?.view?.quality?.histogram;if(!q)return;const max=Math.max(...q.counts,1);ctx.fillStyle="#8acbe1";ctx.font="12px system-ui";ctx.fillText("Quality distribution · "+state.view.quality_metric,12,16);q.counts.forEach((v,i)=>{const bw=(w-24)/q.counts.length;ctx.fillStyle=colorFor((q.edges[i]+q.edges[i+1])/2,-1,1);ctx.fillRect(12+i*bw,h-24-(h-48)*v/max,bw-2,(h-48)*v/max);ctx.fillStyle="#aec7d2";ctx.fillText(String(v),12+i*bw,h-28-(h-48)*v/max)});ctx.fillText(String(q.edges[0]),12,h-7);ctx.fillText(String(q.edges.at(-1)),w-28,h-7)}
 function hit(p,x,y){if(p.length===2){const [a,b]=p,dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)<7}let yes=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes}
 async function submit(op,parameters){if(job||submitting)throw Error("A job is already active");submitting=true;const independent=["generate","import","gallery"].includes(op);const plan={operation:op,input_hash:independent?null:state.view?.mesh_hash||null,parameters,version:1,expected_revision:state.head};setStatus("Submitting");$("cancel").disabled=true;let response;try{response=await request("/api/jobs",{plan,revision:state.head})}finally{submitting=false}job=response.id;$("cancel").disabled=false;setStatus("Queued");poll()}
-async function poll(){if(!job)return;try{const result=await request("/api/job?id="+encodeURIComponent(job));setStatus(result.state+" "+Math.round(result.progress*100)+"%");if(["queued","running"].includes(result.state)){setTimeout(poll,250);return}job=null;$("cancel").disabled=true;await refresh();setStatus(result.state);output(result.result||result);if(result.result?.metrics?.polygons)drawSlice(result.result.metrics);else $("slice-view").hidden=true;if(result.result?.metrics?.plan_hash&&$("operation").value==="repair_preview"){const p=JSON.parse($("parameters").value);p.expected_plan_hash=result.result.metrics.plan_hash;$("operation").value="repair";$("parameters").value=stringify(p)}}catch(e){job=null;$("cancel").disabled=true;setStatus("Job query failed");output(String(e))}}
+async function poll(){if(!job)return;try{const result=await request("/api/job?id="+encodeURIComponent(job));setStatus(result.state+" "+Math.round(result.progress*100)+"%");if(["queued","running"].includes(result.state)){setTimeout(poll,250);return}job=null;$("cancel").disabled=true;await refresh();setStatus(result.state);output(result.result||result);if(result.result?.metrics?.polygons)drawSlice(result.result.metrics);else $("slice-view").hidden=true;if(result.result?.metrics?.plan_hash&&$("operation").value==="repair_preview"){const p=parse($("parameters").value);p.expected_plan_hash=result.result.metrics.plan_hash;$("operation").value="repair";$("parameters").value=stringify(p)}}catch(e){job=null;$("cancel").disabled=true;setStatus("Job query failed");output(String(e))}}
 async function safe(fn){try{await fn()}catch(e){if(!job)$("cancel").disabled=true;setStatus("Rejected");output(String(e))}}
 $("operation").onchange=()=>{$("parameters").value=stringify(templates[$("operation").value]||{})};
 $("load").onclick=()=>{const name=$("gallery").value;$("operation").value="gallery";$("parameters").value=stringify({name,definition:state.gallery[name]})};
 $("run-gallery").onclick=()=>safe(()=>submit("gallery",{name:$("gallery").value}));
-$("execute").onclick=()=>safe(()=>submit($("operation").value,JSON.parse($("parameters").value)));
+$("execute").onclick=()=>safe(()=>submit($("operation").value,parse($("parameters").value)));
 $("cancel").onclick=()=>safe(async()=>{if(job)await request("/api/cancel",{id:job})});
 $("doctor").onclick=()=>safe(async()=>output(await request("/api/doctor")));
 $("metadata").onclick=()=>safe(async()=>{$("operation").value="metadata";$("parameters").value=stringify(await request("/api/metadata"))});
@@ -64,7 +80,7 @@ $("zoom-in").onclick=()=>{zoom=Math.min(20,zoom*1.2);draw()};
 $("zoom-out").onclick=()=>{zoom=Math.max(.1,zoom/1.2);draw()};
 $("mesh").onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,moved:false};$("mesh").setPointerCapture(e.pointerId)};
 $("mesh").onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;if(state?.view?.coordinate_dimension===3&&!e.shiftKey){rotation[0]+=dy*.01;rotation[1]+=dx*.01}else{pan[0]+=dx;pan[1]+=dy}drag.x=e.clientX;drag.y=e.clientY;draw()};
-$("mesh").onpointerup=e=>{if(drag&&!drag.moved){const rect=$("mesh").getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;if($("pick-mode").value==="node"){const n=nodeScreen.map(n=>({...n,d:Math.hypot(n.x-x,n.y-y)})).filter(n=>n.d<12).sort((a,b)=>a.d-b.d)[0];if(n)$("selection").textContent="Node "+n.id+" · "+n.coords.join(", ")+" "+state.view.unit;drag=null;return}const p=[...screen].reverse().find(p=>hit(p.pts,x,y));if(p){selected=p.cell_id;$("selection").textContent="Cell "+p.cell_id+" · quality "+p.quality+" · "+(p.invalid?"INVALID":"local display")+" · groups "+[...p.groups,...p.regions].join(", ");if($("operation").value==="refine"){const q=JSON.parse($("parameters").value);if(q.strategy==="marked"){q.marked=Array.from(new Set([...(q.marked||[]).map(String),p.cell_id]));$("parameters").value=stringify(q)}}draw()}}drag=null};
+$("mesh").onpointerup=e=>{if(drag&&!drag.moved){const rect=$("mesh").getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;if($("pick-mode").value==="node"){const n=nodeScreen.map(n=>({...n,d:Math.hypot(n.x-x,n.y-y)})).filter(n=>n.d<12).sort((a,b)=>a.d-b.d)[0];if(n)$("selection").textContent="Node "+n.id+" · "+n.coords.join(", ")+" "+state.view.unit;drag=null;return}const p=[...screen].reverse().find(p=>hit(p.pts,x,y));if(p){selected=p.cell_id;$("selection").textContent="Cell "+p.cell_id+" · quality "+p.quality+" · "+(p.invalid?"INVALID":"local display")+" · groups "+[...p.groups,...p.regions].join(", ");if($("operation").value==="refine"){const q=parse($("parameters").value);if(q.strategy==="marked"){q.marked=Array.from(new Set([...(q.marked||[]).map(String),p.cell_id]));$("parameters").value=stringify(q)}}draw()}}drag=null};
 $("mesh").onkeydown=e=>{if(e.key==="+"||e.key==="="){zoom*=1.1}else if(e.key==="-"){zoom/=1.1}else if(e.key.startsWith("Arrow")){const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(state?.view?.coordinate_dimension===3){rotation[1]+=d[0]*.1;rotation[0]+=d[1]*.1}else{pan[0]+=d[0]*10;pan[1]+=d[1]*10}}else return;e.preventDefault();draw()};
 window.addEventListener("resize",()=>{draw();hist()});
 $("parameters").value=stringify(templates.generate);safe(refresh);
