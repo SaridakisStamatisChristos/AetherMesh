@@ -5,6 +5,9 @@ import base64
 import binascii
 from pathlib import Path
 import tempfile
+import time
+from .registry import doctor
+from .contracts import MAX_POINTS,MAX_CELLS
 from .contracts import Mesh, Group, Field, MeshError, require, json_bytes, strict_json, MAX_BYTES
 from .topology import topology, cell_measures
 
@@ -15,12 +18,21 @@ class OperationPlan:
     parameters: dict = field(default_factory=dict)
     version: int = 1
     expected_revision: str | None = None
+    budgets: dict = field(default_factory=lambda:{"points":MAX_POINTS,"cells":MAX_CELLS,"bytes":MAX_BYTES})
+    tolerance: dict = field(default_factory=lambda:{"relative":1e-10,"orientation":"exact-sign","physical_degeneracy":"zero measure"})
+    seed: int | None = None
     def __post_init__(self):
         require(type(self.version) is int and self.version==1,"unsupported operation version","unsupported")
         require(isinstance(self.operation,str) and isinstance(self.parameters,dict),"invalid operation")
+        require(self.input_hash is None or isinstance(self.input_hash,str) and len(self.input_hash)==64 and all(v in "0123456789abcdef" for v in self.input_hash),"invalid input digest")
+        require(self.expected_revision is None or isinstance(self.expected_revision,str),"invalid revision")
+        require(isinstance(self.budgets,dict) and set(self.budgets)=={"points","cells","bytes"} and all(type(v) is int and 0<v<=limit for v,limit in zip((self.budgets["points"],self.budgets["cells"],self.budgets["bytes"]),(MAX_POINTS,MAX_CELLS,MAX_BYTES))),"invalid operation budgets")
+        require(self.tolerance=={"relative":1e-10,"orientation":"exact-sign","physical_degeneracy":"zero measure"},"unsupported tolerance policy","unsupported")
+        require(self.seed is None or type(self.seed) is int,"invalid seed")
         object.__setattr__(self,"parameters",strict_json(json_bytes(self.parameters)))
+        object.__setattr__(self,"budgets",dict(self.budgets));object.__setattr__(self,"tolerance",dict(self.tolerance))
     def to_dict(self):
-        return {"operation":self.operation,"input_hash":self.input_hash,"parameters":self.parameters,"version":self.version,"expected_revision":self.expected_revision}
+        return {"operation":self.operation,"input_hash":self.input_hash,"parameters":self.parameters,"version":self.version,"expected_revision":self.expected_revision,"budgets":self.budgets,"tolerance":self.tolerance,"seed":self.seed}
     def signature(self):
         return hashlib.sha256(json_bytes(self.to_dict())).hexdigest()
 
@@ -56,11 +68,13 @@ def _import(p):
         m=read_mesh(path,unit=p.get("unit"),fmt=fmt,coordinate_dimension=p.get("coordinate_dimension"),stl_vertex_policy=p.get("stl_vertex_policy","facet-local"))
     return m,{"raw_sha256":hashlib.sha256(data).hexdigest(),"sidecar_sha256":hashlib.sha256(side).hexdigest() if side else None}
 
-def execute(plan,mesh=None,cancel=None):
+def _execute(plan,mesh=None,cancel=None):
     signature=plan.signature()
     try:
         if cancel and cancel():raise MeshError("cancelled","cancelled")
-        if mesh is not None:require(plan.input_hash==mesh.digest,"input hash mismatch","conflict")
+        if mesh is not None:
+            require(plan.input_hash==mesh.digest,"input hash mismatch","conflict")
+            require(len(mesh.points)<=plan.budgets["points"] and len(mesh.cells)<=plan.budgets["cells"],"input operation budget exceeded","resource_limit")
         else:require(plan.input_hash is None,"missing plan input","conflict")
         op=plan.operation;p=plan.parameters
         if op=="generate":
@@ -68,7 +82,7 @@ def execute(plan,mesh=None,cancel=None):
             from .generate import generate
             require(mesh is None,"generation takes domain parameters only")
             m=generate(DomainSpec(**p),cancel=cancel)
-            return OperationResult("ok",signature,mesh=m)
+            return OperationResult("ok",signature,metrics={"points":len(m.points),"cells":len(m.cells),"measure":float(sum(cell_measures(m))),"generation_scope":"structured templates, constrained polygon coverage, convex hull or prism partition"},mesh=m)
         if op=="import":
             from .validate import validate
             require(mesh is None,"import takes no mesh input")
@@ -134,3 +148,13 @@ def execute(plan,mesh=None,cancel=None):
         return OperationResult("invalid_input",signature,(str(exc),))
     except OSError as exc:
         return OperationResult("io_failure",signature,(str(exc),))
+
+def execute(plan,mesh=None,cancel=None):
+    """Enforce declared output budget and cancellation before a result can commit."""
+    result=_execute(plan,mesh,cancel)
+    if cancel and cancel():return OperationResult("cancelled",plan.signature(),("cancelled before publication",))
+    if result.mesh is not None:
+        m=result.mesh
+        if len(m.points)>plan.budgets["points"] or len(m.cells)>plan.budgets["cells"] or len(m.encode())>plan.budgets["bytes"]:
+            return OperationResult("resource_limit",plan.signature(),("output operation budget exceeded",))
+    return result

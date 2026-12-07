@@ -22,6 +22,7 @@ def compare(a,b,convert=False,parents=None):
     result={"unit":a.unit,"dimension":a.dimension,"before_hash":a.digest,"after_hash":b.digest,"cells":[len(a.cells),len(b.cells)],"points":[len(a.points),len(b.points)],"measure":[ma,mb],"measure_delta":mb-ma,"groups":groups,
             "quality_before":qa["aggregate"],"quality_after":qb["aggregate"],"quality_metrics":[qa["metric"],qb["metric"]],"correspondence":"none","pde_error_claim":False}
     if parents is not None:
+        parents={int(k):int(v) for k,v in parents.items()}
         source=set(map(int,a.cell_ids));target=set(map(int,b.cell_ids))
         require(set(parents)==target and set(parents.values())==source,"invalid parent correspondence")
         counts={i:0 for i in source}
@@ -29,3 +30,16 @@ def compare(a,b,convert=False,parents=None):
         result.update(correspondence="explicit parent map",children_per_parent=counts)
     elif a.digest==b.digest:result["correspondence"]="identical semantic hash"
     return result
+
+def affine_field_study(mesh,coefficients,intercept=0.0,field_name=None):
+    """Manufactured affine solution error, not a PDE solver convergence estimate."""
+    import numpy as np
+    require(len(coefficients)==mesh.points.shape[1],"coefficient dimension mismatch")
+    expected=mesh.points@np.asarray(coefficients,dtype=float)+float(intercept)
+    require(np.isfinite(expected).all(),"nonfinite analytical fixture")
+    fields=[f for f in mesh.fields if f.association=="point" and f.name==field_name]
+    require(len(fields)==1 and fields[0].components==1 and fields[0].dtype!="utf8","missing scalar point field")
+    f=fields[0];mask=np.ones(len(expected),bool) if f.mask is None else np.asarray(f.mask,bool)
+    error=np.asarray(f.values,dtype=float)[mask]-expected[mask]
+    require(np.isfinite(error).all(),"nonfinite fixture error","numerical_failure")
+    return {"field":field_name,"valid_samples":int(mask.sum()),"total_samples":len(mask),"max_abs_error":float(np.abs(error).max()) if len(error) else None,"rms_error":float(np.linalg.norm(error)/math.sqrt(len(error))) if len(error) else None,"unit":f.unit,"scope":"manufactured affine nodal error only; not PDE error"}

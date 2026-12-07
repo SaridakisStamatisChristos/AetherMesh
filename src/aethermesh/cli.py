@@ -13,9 +13,9 @@ def main(argv=None):
         s=sub.add_parser(name);s.add_argument("--json",action="store_true")
         if name in ("topology","measure","validate","quality","boundary","refine","convert","compare","report"):s.add_argument("mesh")
         if name in ("generate","execute","bundle"):s.add_argument("plan")
-        if name in ("generate","refine","execute","quality","boundary"):s.add_argument("--output",required=name in ("generate","refine"))
+        if name in ("generate","refine","execute","quality","boundary","compare"):s.add_argument("--output",required=name in ("generate","refine"))
         if name=="refine":
-            s.add_argument("--levels",type=int,default=1);s.add_argument("--marked",type=int,nargs="+")
+            s.add_argument("--strategy",choices=["uniform","marked"],default="uniform");s.add_argument("--levels",type=int,default=1);s.add_argument("--marked",type=int,nargs="+")
         if name=="convert":
             s.add_argument("output");s.add_argument("--unit");s.add_argument("--format");s.add_argument("--loss-policy",choices=["reject","sidecar","allow"],default="reject")
         if name=="compare":s.add_argument("other");s.add_argument("--convert-units",action="store_true")
@@ -23,7 +23,7 @@ def main(argv=None):
         if name=="bundle":s.add_argument("output");s.add_argument("--mesh")
         if name=="execute":s.add_argument("--mesh")
         if name=="replay":s.add_argument("archive")
-        if name=="serve":s.add_argument("project");s.add_argument("--host",default="127.0.0.1");s.add_argument("--port",type=int,default=8765)
+        if name=="serve":s.add_argument("project",nargs="?",default="aethermesh-project");s.add_argument("--host",default="127.0.0.1");s.add_argument("--port",type=int,default=8765)
     a=p.parse_args(argv);name=a.command
     try:
         if name=="doctor":result=doctor()
@@ -42,7 +42,7 @@ def main(argv=None):
                 if a.output and r.status=="ok" and r.mesh is not None:atomic_write(a.output,r.mesh.encode())
         else:
             mesh=None if name=="generate" else Mesh.decode(bounded_read(a.mesh))
-            params=strict_json(bounded_read(a.plan)) if name=="generate" else {"levels":a.levels,**({"marked":a.marked,"strategy":"marked"} if a.marked else {})} if name=="refine" else {"other":Mesh.decode(bounded_read(a.other)).to_dict(),"convert":a.convert_units} if name=="compare" else {}
+            params=strict_json(bounded_read(a.plan)) if name=="generate" else {"levels":a.levels,"strategy":a.strategy,**({"marked":a.marked} if a.marked else {})} if name=="refine" else {"other":Mesh.decode(bounded_read(a.other)).to_dict(),"convert":a.convert_units} if name=="compare" else {}
             r=execute(OperationPlan(name,mesh.digest if mesh is not None else None,params),mesh);result=r.to_dict()
             if getattr(a,"output",None) and r.status=="ok":atomic_write(a.output,r.mesh.encode() if r.mesh is not None else json_bytes(result))
     except MeshError as exc:result={"status":exc.status,"diagnostics":[str(exc)]}

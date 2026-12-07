@@ -1,0 +1,14 @@
+{
+  "operation": "generate",
+  "parameters": {
+    "kind": "rectangle",
+    "cell_type": "tri3",
+    "unit": "m",
+    "parameters": {
+      "width": 2,
+      "height": 1,
+      "nx": 12,
+      "ny": 6
+    }
+  }
+}

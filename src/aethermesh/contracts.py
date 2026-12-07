@@ -87,6 +87,12 @@ class Field:
     semantics: str = "unknown"
     mask: tuple | None = None
     interpolation: str = "none"
+    @property
+    def components(self):return len(self.values[0]) if self.values and isinstance(self.values[0],tuple) else 1
+    @property
+    def dtype(self):
+        values=[x for v in self.values for x in (v if isinstance(v,tuple) else (v,))]
+        return "utf8" if any(isinstance(v,str) for v in values) else "float64" if any(isinstance(v,float) for v in values) else "int64"
     def __post_init__(self):
         require(isinstance(self.name,str) and bool(self.name) and isinstance(self.unit,str) and bool(self.unit),"invalid field name/unit")
         require(self.association in ("point","cell","facet"),"invalid field association")
@@ -105,8 +111,11 @@ class Field:
             for x in row:
                 require((isinstance(x,str) or int_value(x) or isinstance(x,(float,np.floating)) and math.isfinite(float(x))) and not isinstance(x,bool),"invalid field value")
             require(self.semantics=="categorical" or all(not isinstance(x,str) for x in row),"non-numeric field")
+            require(all(not int_value(x) or -2**63<=x<2**63 for x in row),"field integer outside int64")
             row=tuple(int(x) if int_value(x) else float(x) if isinstance(x,np.floating) else x for x in row)
             values.append(row[0] if scalar else row)
+        raw_values=[x for v in values for x in (v if isinstance(v,tuple) else (v,))]
+        require(not any(isinstance(x,str) for x in raw_values) or all(isinstance(x,str) for x in raw_values),"mixed string/numeric field dtype")
         object.__setattr__(self,"values",tuple(values))
         if self.mask is not None:
             require(len(self.mask)==len(values) and all(type(v) is bool for v in self.mask),"invalid field validity mask")
@@ -127,8 +136,11 @@ class Mesh:
 
     def __post_init__(self):
         require(type(self.schema_version) is int and self.schema_version == 1, "unsupported mesh schema", "unsupported")
-        require(self.cell_type in ARITY, "unsupported cell type", "unsupported")
-        require(self.unit in UNITS and isinstance(self.frame,str) and bool(self.frame),"invalid physical units/frame")
+        require(isinstance(self.cell_type,str) and self.cell_type in ARITY, "unsupported cell type", "unsupported")
+        require(isinstance(self.unit,str) and self.unit in UNITS and isinstance(self.frame,str) and bool(self.frame),"invalid physical units/frame")
+        require(isinstance(self.points,(list,tuple,np.ndarray)) and isinstance(self.cells,(list,tuple,np.ndarray)),"invalid array types")
+        require(isinstance(self.groups,(list,tuple)) and isinstance(self.fields,(list,tuple)),"invalid metadata sequence")
+        require(all(isinstance(g,Group) for g in self.groups),"invalid groups")
         require(len(self.points)<=MAX_POINTS and len(self.cells)<=MAX_CELLS,"mesh exceeds budget","resource_limit")
         raw=np.asarray(self.points,dtype=object)
         require(raw.ndim==2 and DIM[self.cell_type]<=raw.shape[1]<=3 and len(raw)>0,"invalid coordinate shape")
@@ -183,7 +195,7 @@ class Mesh:
                            "mask":f.mask,"interpolation":f.interpolation} for f in self.fields]}
 
     def encode(self):
-        return json_bytes(self.to_dict())
+        raw=json_bytes(self.to_dict());require(len(raw)<=MAX_BYTES,"mesh encoding exceeds logical budget","resource_limit");return raw
 
     @property
     def digest(self):

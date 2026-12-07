@@ -37,7 +37,7 @@ def planar_intersections(mesh):
         hanging.extend((int(mesh.cell_ids[a]),int(mesh.cell_ids[b])) for a,b in zip(i[bad],j[bad]))
     return invalid,sorted(overlaps),sorted(hanging)
 
-def validate(mesh):
+def _validate(mesh):
     try:
         topo=topology(mesh)
         report=quality(mesh)
@@ -68,3 +68,9 @@ def validate(mesh):
                 "mesh_hash":mesh.digest}
     except MeshError as exc:
         return {"status":exc.status,"diagnostics":[str(exc)],"mesh_hash":mesh.digest,"solver_ready":False}
+
+class ValidationReport(dict):
+    @property
+    def status(self):return self["status"]
+
+def validate(mesh):return ValidationReport(_validate(mesh))
