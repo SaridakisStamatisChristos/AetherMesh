@@ -56,7 +56,15 @@ def test_native_browser(tmp_path):
             marked=[int(i) for i in json.loads(page.locator("#parameters").input_value())["marked"]];assert len(marked)==1
             r=refine(m,strategy="marked",marked=marked)
             run("#execute",hash_value=r.mesh.digest)
+            # Exact ancestry and picked stable ID, not only a completion badge.
+            assert marked[0] in set(map(int,m.cell_ids))
+            page.locator("#operation").select_option("repair_preview");run("#execute",hash_value=r.mesh.digest)
+            expect(page.locator("#operation")).to_have_value("repair")
+            # Decline preview: no mutation occurs until explicit apply.
+            assert server.project.load().digest==r.mesh.digest
             page.locator("#operation").select_option("quality");run("#execute")
+            page.locator("#metadata").click();expect(page.locator("#operation")).to_have_value("metadata")
+            page.locator("#operation").select_option("quality")
             with page.expect_download() as download:page.locator("a[href='/api/bundle']").click()
             target=tmp_path/"research.zip";download.value.save_as(target);outcome=replay(target);assert outcome["matched"],outcome
             with page.expect_download() as download:page.locator("a[href='/api/report']").click()
@@ -66,6 +74,7 @@ def test_native_browser(tmp_path):
                 page.set_viewport_size({"width":w,"height":h});page.screenshot(path=str(out/f"workbench-{w}.png"),full_page=True)
             page.locator("#operation").select_option("generate");page.locator("#parameters").fill('{"kind":"rectangle","parameters":{"width":1,"height":1,"nx":0,"ny":1}}')
             run("#execute",expected="failed",hash_value=r.mesh.digest)
+            expect(page.locator("#result")).to_contain_text("invalid_input")
             page.locator("#history").select_option(initial);page.locator("#undo").click()
             expect(page.locator("#hash")).to_contain_text(m.digest,timeout=30000)
             assert not outside

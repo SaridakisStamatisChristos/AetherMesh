@@ -30,6 +30,9 @@ class JobManager:
                 if job["state"] not in TERMINAL:
                     job["state"]="completed" if job_id in by_job else "interrupted"
                     job["revision"]=by_job.get(job_id);job["recovered"]=True
+                    if job["revision"] is not None:
+                        # Recovered publication has authoritative output even if result logging was interrupted.
+                        job["output_hash"]=project.load(job["revision"]).digest
                     c.execute("UPDATE jobs SET payload=? WHERE id=?",(json_bytes(job),job_id))
     def _put(self,job):
         with sqlite3.connect(self.project.db) as c:

@@ -1,5 +1,37 @@
 # AetherMesh
 
-Independent local-first mesh engineering workstation. This is the development branch, not a qualified release.
+Independent, local-first mesh engineering laboratory — CPU-only operation, Python SDK, CLI and loopback browser workstation. Development candidate, not a released or solver-certified product.
 
-[Master handoff](docs/MASTER_HANDOFF_V1.md) · [Advanced roadmap](docs/ADVANCED_ROADMAP.md) · [Checkpoint](CHECKPOINT.md)
+## Scientific workflow
+
+```mermaid
+flowchart LR
+ D[Domain or neutral import] --> M[Immutable mesh]
+ M --> Q[Topology and quality]
+ Q --> R[Refinement or repair preview]
+ R --> V[Explicit revision commit]
+ V --> E[Reports and replayable research ZIP]
+```
+
+| Supported scope | Limits |
+|---|---|
+| Structured line, rectangle, box; polygon with holes; convex Delaunay; straight extrusion | Homogeneous linear elements only |
+| Conforming triangular refinement, uniform tetra refinement, constrained smoothing | Unsupported transfer modes explicitly refused |
+| Canonical, VTU, MSH 2.2/4.1, STL | Bounded subsets, explicit loss/sidecar policies |
+| Interactive CPU rendering, field/group views, slices, quality reports | No arbitrary global 3D certification |
+
+## Quickstart
+
+See [native and offline installation](docs/INSTALL.md). After installation:
+
+```sh
+aethermesh generate examples/rectangle.json --output rectangle.mesh
+aethermesh validate rectangle.mesh --json
+aethermesh refine rectangle.mesh --strategy uniform --levels 1 --output fine.mesh
+aethermesh convert fine.mesh fine.vtu --loss-policy reject
+aethermesh serve --host 127.0.0.1
+```
+
+[Editable gallery](docs/GALLERY.md) · [Architecture](docs/ARCHITECTURE.md) · [Known limits](docs/KNOWN_LIMITS.md) · [Neutral exchange](docs/EXCHANGE.md) · [Original specification](docs/MASTER_HANDOFF_V1.md) · [Qualification audit](docs/QUALIFICATION_REPORT.md) · [Checkpoint](CHECKPOINT.md)
+
+Scientific output images will be committed only from actual successful execution evidence. Native screenshot and benchmark evidence are tracked in CI artifacts. MIT; see [third-party notices](THIRD_PARTY_NOTICES.md).

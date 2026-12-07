@@ -1,0 +1,3 @@
+# Development candidate — 0.1.0.dev0
+
+Not released, tagged or merged. Initial A–F functionality includes deterministic structured/planar/convex/extrusion generation, local topology/quality diagnostics, conforming refinement, safe repair, explicit neutral formats, editable local workbench, reports and research replay. Corrective qualification batches repaired preflight, strict domain parameter handling, VTU precision, browser stable identity, invalid overlays, gallery coverage, archive provenance and optional animation. See the qualification ledger and exact CI revisions for observed results. G–L remain OPEN; no advanced capability is implied.

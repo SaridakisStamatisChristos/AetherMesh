@@ -46,10 +46,11 @@ def test():
         run([PY,"-m","pip","check"],work,"pip-check.txt",env)
         run([PY,"-m","pip","freeze"],work,"dependencies.txt",env)
         run([PY,"-m","pip","inspect"],work,"dependency-inventory.json",env)
+        run([PY,"-c","import importlib.metadata as m; assert all(not d.metadata[\"Name\"].lower().startswith(\"aether\") or d.metadata[\"Name\"].lower()==\"aethermesh\" for d in m.distributions())"],work,"independence.txt",env)
         run([PY,"-c","import aethermesh, pathlib, sys; p=pathlib.Path(aethermesh.__file__).resolve(); print(p); assert pathlib.Path(sys.prefix).resolve() in p.parents"],work,"installed-path.txt",env)
         run([PY,"-m","aethermesh.cli","doctor","--json"],work,"doctor.json",env)
         run([PY,"-m","pytest","-q","tests","--junitxml="+str(OUT/"junit.xml")],work,"pytest.txt",env)
-        run([PY,"-m","pytest","-q","tests/test_adversarial.py","tests/test_integrity_gates.py","--junitxml="+str(OUT/"independent-junit.xml")],work,"independent.txt",env)
+        run([PY,"-m","pytest","-q","tests/test_adversarial.py","tests/test_integrity_gates.py","tests/test_acceptance_anchors.py","--junitxml="+str(OUT/"independent-junit.xml")],work,"independent.txt",env)
 def performance():
     with tempfile.TemporaryDirectory(prefix="aethermesh-performance-") as work:
         run([PY,ROOT/"scripts/benchmark.py","--output",OUT/"benchmark.json"],work,"benchmark-log.txt")

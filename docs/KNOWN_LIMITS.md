@@ -1,0 +1,10 @@
+# Known limits and qualification boundaries
+
+- Homogeneous linear elements only; mixed/high-order meshes and arbitrary nonconvex volume meshing belong to G–L. Triangle surfaces use unsigned area, with local orientation and single closed-shell signed-volume diagnostics; self-intersections and arbitrary global 3D embedding are not certified.
+- General warped tensor-cell Jacobian samples are diagnostic, not positivity certificates. No solver-ready claim.
+- Refinement supports planar/embedded triangles and uniform tetrahedra; no arbitrary adaptive tetra or mixed-cell refinement. Field transfer is limited to declared semantics; unsupported modes fail. Smoothing with fields is rejected pending explicit transfer policy.
+- Native VTU subset is ASCII UTF-8 XML, no compressed, external or appended data. MSH 2.2/4.1 supported linear ASCII subset; unsupported sections rejected. STL has no native units or stable identity; default facet-local identity, exact welding opt-in, volume extraction explicit. Sidecars preserve canonical semantics and validate geometry against the native file.
+- Plan-specific point/cell limits enforced in generator/refinement preflight. Byte budgets are checked before raw import and after canonical output encoding; exact peak native memory is not guaranteed by array-count estimates. One heavy worker, bounded queue; external library calls may be noninterruptible. No OS-level process memory cap is claimed.
+- Browser runs loopback only, no remote assets. Python socket guard plus browser interception are test-level controls, not physical network isolation. Native int64 IDs on wire are decimal strings; editing raw arbitrary JSON metadata containing large numbers must avoid JavaScript number coercion.
+- Reports and video are visualization artifacts; deterministic scientific data is separate from renderer pixel identity. FFmpeg optional, codec availability depends on installation.
+- Hosted GitHub Actions runners are not the user's physical 4-core/8GB reference hardware. Report exact measured workload and environment; do not infer performance on the reference device.

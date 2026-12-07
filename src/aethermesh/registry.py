@@ -22,4 +22,4 @@ def doctor():
             "network_required_at_runtime": False}
 
 def capabilities():
-    return {"implemented": ["doctor","generate","import","topology","measure","validate","quality","refine","repair_preview","repair","smooth","metadata","boundary","convert_units","compare","slice","extract_surface","exchange_roundtrip","study","gallery","report","bundle","replay","serve"], "optional_engines": [], "formats": ["canonical","vtu","gmsh22","gmsh41","stl"], "backend": doctor()["dependencies"]}
+    return {"cell_families":["line2","tri3","tri3_surface","quad4","tet4","hex8"],"implemented": ["doctor","generate","import","topology","measure","validate","quality","refine","repair_preview","repair","smooth","metadata","boundary","convert_units","compare","slice","extract_surface","exchange_roundtrip","study","gallery","report","bundle","replay","animate","serve"], "optional_engines": {"gmsh":"unsupported","tetgen":"unsupported","ffmpeg":__import__("shutil").which("ffmpeg") is not None}, "formats": ["canonical","vtu","gmsh22","gmsh41","stl"], "backend": doctor()["dependencies"]}
