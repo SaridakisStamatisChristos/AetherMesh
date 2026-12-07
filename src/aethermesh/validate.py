@@ -21,17 +21,20 @@ def planar_intersections(mesh):
         pairs+=len(i);require(pairs<=PAIR_BUDGET,"intersection candidate budget exceeded","resource_limit")
         intersections=shapely.intersection(polygons[i],polygons[j])
         areas=shapely.area(intersections);empty=shapely.is_empty(intersections)
-        for k,(a,b) in enumerate(zip(i,j)):
-            if empty[k]:continue
-            ids=(int(mesh.cell_ids[a]),int(mesh.cell_ids[b]))
-            if areas[k]>0:overlaps.append(ids);continue
-            common=sorted(set(map(int,mesh.cells[a]))&set(map(int,mesh.cells[b])))
-            if not common:hanging.append(ids);continue
-            if len(common)==1:
-                if not intersections[k].equals(Point(mesh.points[common[0]])):hanging.append(ids)
-            elif len(common)==2:
-                if not intersections[k].equals(LineString(mesh.points[common])):hanging.append(ids)
-            else:hanging.append(ids)
+        positive=areas>0
+        overlaps.extend((int(mesh.cell_ids[a]),int(mesh.cell_ids[b])) for a,b in zip(i[positive],j[positive]))
+        keep=~positive&~empty
+        i,j,intersections=i[keep],j[keep],intersections[keep]
+        shared=(mesh.cells[i,:,None]==mesh.cells[j,None,:]).any(axis=2)
+        counts=shared.sum(axis=1)
+        bad=(counts==0)|(counts>2)
+        for count in (1,2):
+            ix=np.flatnonzero(counts==count)
+            if not len(ix):continue
+            coordinates=mesh.points[mesh.cells[i[ix]][shared[ix]]].reshape(-1,count,2)
+            expected=shapely.points(coordinates[:,0]) if count==1 else shapely.linestrings(coordinates)
+            bad[ix]=~shapely.equals(intersections[ix],expected)
+        hanging.extend((int(mesh.cell_ids[a]),int(mesh.cell_ids[b])) for a,b in zip(i[bad],j[bad]))
     return invalid,sorted(overlaps),sorted(hanging)
 
 def validate(mesh):
