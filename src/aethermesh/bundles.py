@@ -13,7 +13,7 @@ def _entry(name,raw,z):
     z.writestr(i,raw,compress_type=zipfile.ZIP_DEFLATED)
 def bundle(plan,path,mesh=None):
     r=execute(plan,mesh)
-    entries={"plan.json":json_bytes(plan.to_dict()),"result.json":json_bytes(r.to_dict())}
+    entries={"plan.json":json_bytes(plan.to_dict()),"result.json":json_bytes(r.to_dict()),"execution.json":json_bytes(r.execution)}
     if mesh is not None:entries["input.mesh"]=mesh.encode()
     if r.mesh is not None:entries["output.mesh"]=r.mesh.encode()
     if plan.operation=="import":
@@ -31,7 +31,7 @@ def load_bundle(path):
     try:
         with zipfile.ZipFile(io.BytesIO(bounded_read(path))) as z:
             infos=z.infolist();names=[i.filename for i in infos]
-            allowed={"manifest.json","plan.json","result.json","input.mesh","output.mesh","import-raw.bin","import-sidecar.bin"}
+            allowed={"manifest.json","plan.json","result.json","input.mesh","output.mesh","import-raw.bin","import-sidecar.bin","execution.json"}
             require(len(names)==len(set(names)) and set(names)<=allowed and {"manifest.json","plan.json","result.json"}<=set(names),"unexpected, duplicate or missing archive members")
             require(all(not i.is_dir() and not stat.S_ISLNK(i.external_attr>>16) and not i.flag_bits&1 for i in infos),"unsafe archive member")
             require(sum(i.file_size for i in infos)<=MAX_BYTES,"archive logical budget exceeded","resource_limit")
@@ -48,6 +48,10 @@ def load_bundle(path):
             name="import-"+key+".bin"
             if name in entries or "environment" in m and plan.operation=="import" and plan.parameters.get(key):
                 require(plan.operation=="import" and name in entries and base64.b64decode(plan.parameters[key],validate=True)==entries[name],"raw import evidence mismatch","io_failure")
+        if "execution.json" in entries:
+            evidence=strict_json(entries["execution.json"])
+            require(evidence["contract"]==plan.execution_contract() and evidence["dependencies"]==m["dependencies"],"execution provenance mismatch","io_failure")
+            require(type(evidence["elapsed_seconds"]) in (int,float) and evidence["elapsed_seconds"]>=0,"invalid execution timing","io_failure")
         result=strict_json(entries["result.json"])
         mesh=Mesh.decode(entries["input.mesh"]) if "input.mesh" in entries else None
         require(plan.input_hash==(mesh.digest if mesh is not None else None),"archive input mismatch")

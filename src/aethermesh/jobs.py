@@ -89,14 +89,14 @@ class JobManager:
             result=execute(plan,mesh,cancel=event.is_set)
             with self.lock:
                 if event.is_set() or result.status=="cancelled":
-                    job.update(state="cancelled",progress=1,result=result.to_dict())
+                    job.update(state="cancelled",progress=1,result=result.to_dict(include_execution=True))
                 elif result.status!="ok":
-                    job.update(state="failed" if result.status!="conflict" else "conflict",progress=1,result=result.to_dict())
+                    job.update(state="failed" if result.status!="conflict" else "conflict",progress=1,result=result.to_dict(include_execution=True))
                 else:
                     if result.mesh is not None:
                         rev=self.project.save(result.mesh,{"job_id":job["id"],"plan":plan.to_dict(),"result_hash":result.output_hash},job["revision"])
                         job["revision"]=rev
-                    job.update(state="completed",progress=1,result=result.to_dict())
+                    job.update(state="completed",progress=1,result=result.to_dict(include_execution=True))
                 self._put(job)
         except Exception as exc:
             with self.lock:

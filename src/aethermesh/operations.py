@@ -45,6 +45,12 @@ class OperationPlan:
         return strict_json(json_bytes({"operation":self.operation,"input_hash":self.input_hash,"parameters":self.parameters,"version":self.version,"expected_revision":self.expected_revision,"budgets":self.budgets,"tolerance":self.tolerance,"seed":self.seed}))
     def signature(self):
         return hashlib.sha256(json_bytes(self.to_dict())).hexdigest()
+    @property
+    def backend(self):return "aethermesh-core-v1"
+    @property
+    def cancellation_policy(self):return "cooperative safe checkpoints; native library calls may be noninterruptible"
+    def execution_contract(self):
+        return {"backend":self.backend,"operation_version":self.version,"cancellation_policy":self.cancellation_policy,"tolerance":dict(self.tolerance)}
 
 @dataclass(frozen=True)
 class OperationResult:
@@ -53,12 +59,14 @@ class OperationResult:
     diagnostics: tuple = ()
     metrics: dict = field(default_factory=dict)
     mesh: object = None
+    execution: dict = field(default_factory=dict,compare=False)
     @property
     def output_hash(self):
         return self.mesh.digest if self.mesh is not None else hashlib.sha256(json_bytes(strict_json(json_bytes(self.metrics)))).hexdigest()
-    def to_dict(self,include_mesh=False):
+    def to_dict(self,include_mesh=False,include_execution=False):
         result={"status":self.status,"signature":self.signature,"diagnostics":self.diagnostics,"metrics":self.metrics,"output_hash":self.output_hash}
         if include_mesh and self.mesh is not None:result["mesh"]=self.mesh.to_dict()
+        if include_execution:result["execution"]=strict_json(json_bytes(self.execution))
         return result
 
 def _import(p,byte_limit=MAX_BYTES):
@@ -181,13 +189,19 @@ def _execute(plan,mesh=None,cancel=None):
         return OperationResult("io_failure",signature,(str(exc),))
 
 def execute(plan,mesh=None,cancel=None):
-    """Enforce declared output budget and cancellation before a result can commit."""
+    """Enforce declared budgets and attach nonsemantic execution evidence."""
+    started=time.perf_counter()
     from .domains import operation_limits
     with operation_limits(plan.budgets["points"],plan.budgets["cells"],plan.budgets["bytes"]):
         result=_execute(plan,mesh,cancel)
-    if cancel and cancel():return OperationResult("cancelled",plan.signature(),("cancelled before publication",))
-    if result.mesh is not None:
+    if cancel and cancel():
+        result=OperationResult("cancelled",plan.signature(),("cancelled before publication",))
+    elif result.mesh is not None:
         m=result.mesh
         if len(m.points)>plan.budgets["points"] or len(m.cells)>plan.budgets["cells"] or len(m.encode())>plan.budgets["bytes"]:
-            return OperationResult("resource_limit",plan.signature(),("output operation budget exceeded",))
-    return result
+            result=OperationResult("resource_limit",plan.signature(),("output operation budget exceeded",))
+    elapsed=time.perf_counter()-started
+    runtime=doctor()
+    evidence={"contract":plan.execution_contract(),"elapsed_seconds":elapsed,
+              "dependencies":runtime["dependencies"],"python":runtime["python"],"platform":runtime["platform"]}
+    return replace(result,execution=_freeze(evidence))

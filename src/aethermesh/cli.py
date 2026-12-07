@@ -40,12 +40,12 @@ def main(argv=None):
             plan=OperationPlan(**strict_json(bounded_read(a.plan)));mesh=Mesh.decode(bounded_read(a.mesh)) if a.mesh else None
             if name=="bundle":result={"status":"ok","manifest":bundle(plan,a.output,mesh)}
             else:
-                r=execute(plan,mesh);result=r.to_dict()
+                r=execute(plan,mesh);result=r.to_dict(include_execution=True)
                 if a.output and r.status=="ok" and r.mesh is not None:atomic_write(a.output,r.mesh.encode())
         else:
             mesh=None if name=="generate" else Mesh.decode(bounded_read(a.mesh))
             params=strict_json(bounded_read(a.plan)) if name=="generate" else {"levels":a.levels,"strategy":a.strategy,**({"marked":a.marked} if a.marked else {})} if name=="refine" else {"other":Mesh.decode(bounded_read(a.other)).to_dict(),"convert":a.convert_units} if name=="compare" else {}
-            r=execute(OperationPlan(name,mesh.digest if mesh is not None else None,params),mesh);result=r.to_dict()
+            r=execute(OperationPlan(name,mesh.digest if mesh is not None else None,params),mesh);result=r.to_dict(include_execution=True)
             if getattr(a,"output",None) and r.status=="ok":atomic_write(a.output,r.mesh.encode() if r.mesh is not None else json_bytes(result))
     except MeshError as exc:result={"status":exc.status,"diagnostics":[str(exc)]}
     except (ValueError,TypeError,KeyError) as exc:result={"status":"invalid_input","diagnostics":[str(exc)]}

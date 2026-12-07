@@ -26,6 +26,15 @@ def setup(name):
         return run
     raise ValueError(name)
 def worker(name):
+    profile=None
+    if os.environ.get("AETHER_REFERENCE_PROFILE")=="1":
+        if sys.platform!="linux":raise RuntimeError("constrained hosted profile requires Linux")
+        import resource
+        allowed=sorted(os.sched_getaffinity(0))
+        if len(allowed)<4:raise RuntimeError("reference profile requires four logical CPUs")
+        os.sched_setaffinity(0,set(allowed[:4]))
+        resource.setrlimit(resource.RLIMIT_AS,(8*1024**3,8*1024**3))
+        profile={"logical_cpu_affinity":4,"address_space_limit_bytes":8*1024**3,"scope":"hosted constrained process profile, not a physical 8 GiB machine"}
     fn=setup(name);fn();times=[]
     for _ in range(3):
         t=time.perf_counter();fn();times.append(time.perf_counter()-t)
@@ -40,7 +49,7 @@ def worker(name):
     else:
         import resource
         rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*(1024 if sys.platform!="darwin" else 1)
-    return {"name":name,"warmups":1,"seconds":times,"median":statistics.median(times),"min":min(times),"max":max(times),"peak_rss_bytes":rss,"target_met":statistics.median(times)<=10 and rss<=1024**3}
+    return {"name":name,"warmups":1,"seconds":times,"median":statistics.median(times),"min":min(times),"max":max(times),"peak_rss_bytes":rss,"reference_profile":profile,"target_met":statistics.median(times)<=10 and rss<=1024**3}
 def hardware():
     info={"machine":platform.machine(),"cpu":platform.processor() or os.environ.get("PROCESSOR_IDENTIFIER","unknown"),"logical_cpu_count":os.cpu_count(),"memory_bytes":None,"cpu_affinity_count":None}
     if sys.platform=="linux":
@@ -57,6 +66,6 @@ def main():
     results=[]
     for name in names:
         r=json.loads(subprocess.check_output([sys.executable,__file__,"--worker",name],text=True));results.append(r);print(json.dumps(r),flush=True)
-    data={"platform":platform.platform(),"hardware":hardware(),"python":sys.version,"dependencies":doctor()["dependencies"],"rss_caveat":"whole subprocess peak, includes setup, Python and native allocations; hosted runner, not physical reference hardware","workloads":results}
+    data={"platform":platform.platform(),"hardware":hardware(),"reference_profile_requested":os.environ.get("AETHER_REFERENCE_PROFILE")=="1","python":sys.version,"dependencies":doctor()["dependencies"],"rss_caveat":"whole subprocess peak, includes setup, Python and native allocations; hosted runner, not physical reference hardware","workloads":results}
     Path(a.output).write_text(json.dumps(data,indent=2),encoding="utf-8")
 if __name__=="__main__":main()

@@ -237,3 +237,19 @@ def test_f2_interrupted_bundle_preserves_archive(tmp_path,monkeypatch):
     monkeypatch.setattr("aethermesh.bundles.atomic_write",lambda *a:(_ for _ in ()).throw(OSError("injected interrupted publication")))
     with pytest.raises(OSError):bundle(p,target)
     assert target.read_bytes()==before and replay(target)["matched"]
+
+def test_a5_nonsemantic_execution_provenance(tmp_path):
+    import zipfile
+    from aethermesh.bundles import bundle,replay
+    m=generate(DomainSpec.line(1,2))
+    p=OperationPlan("measure",m.digest);a=execute(p,m);b=execute(p,m)
+    assert a.signature==b.signature and a.output_hash==b.output_hash and a.to_dict()==b.to_dict()
+    assert a.execution["elapsed_seconds"]>=0
+    assert a.execution["contract"]["backend"]=="aethermesh-core-v1"
+    assert a.execution["dependencies"]["numpy"]["version"]
+    target=tmp_path/"provenance.zip";bundle(p,target,m)
+    with zipfile.ZipFile(target) as z:
+        evidence=json.loads(z.read("execution.json"))
+        assert evidence["contract"]==p.execution_contract()
+        assert evidence["dependencies"]["shapely"]["geos"]
+    assert replay(target)["matched"]

@@ -54,7 +54,7 @@ def test():
 def performance():
     with tempfile.TemporaryDirectory(prefix="aethermesh-performance-") as work:
         run([PY,ROOT/"scripts/graphics.py",OUT/"graphics"],work,"graphics-log.txt")
-        run([PY,ROOT/"scripts/benchmark.py","--output",OUT/"benchmark.json"],work,"benchmark-log.txt")
+        run([PY,ROOT/"scripts/benchmark.py","--output",OUT/"benchmark.json"],work,"benchmark-log.txt",dict(os.environ,AETHER_REFERENCE_PROFILE="1"))
     data=json.loads((OUT/"benchmark.json").read_text())
     misses=[r["name"] for r in data["workloads"] if not r["target_met"]]
     print("HOSTED RUNNER TARGET MISSES", misses)
