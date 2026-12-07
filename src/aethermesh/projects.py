@@ -93,3 +93,10 @@ class Project:
             plan=strict_json(raw)
             result.append({"id":rid,"parent":parent,"mesh":mesh,"operation":plan.get("operation",plan.get("plan",{}).get("operation","save"))})
         return result
+
+    def revision(self,revision):
+        with sqlite3.connect(self.db) as c:
+            row=c.execute("SELECT parent,mesh,plan FROM revisions WHERE id=?",(revision,)).fetchone()
+        require(row is not None,"unknown revision")
+        self.load(revision)
+        return {"id":revision,"parent":row[0],"mesh":row[1],"plan":strict_json(row[2])}

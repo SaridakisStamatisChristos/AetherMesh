@@ -35,6 +35,8 @@ def examples():
     result={name:{"steps":[_domain(spec),*ops],"expected":expected} for name,spec,ops,expected in entries}
     result["extruded-annulus"]={"steps":[_domain(p),{"operation":"extrude-current","parameters":{"height":2}}],"expected":"ok"}
     result["field-conservation"]={"steps":[_domain(DomainSpec.rectangle(1,1,1,1)),{"operation":"metadata","parameters":{"fields":[{"name":"amount","association":"cell","values":[4,8],"unit":"kg","semantics":"extensive","mask":None,"interpolation":"measure"}]}},{"operation":"refine","parameters":{}}],"expected":"ok"}
+    result["repair-noop-preview"]={"steps":[_domain(DomainSpec.rectangle(1,1,1,1)),{"operation":"repair_preview","parameters":{"duplicates":True,"orphans":True,"orient":True}}],"expected":"ok"}
+    result["smoothing"]={"steps":[_domain(DomainSpec.rectangle(1,1,2,2)),{"operation":"smooth","parameters":{"max_displacement":0.1}}],"expected":"ok"}
     return result
 
 def run_example(name,definition=None):

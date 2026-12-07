@@ -1,6 +1,8 @@
 """Loopback-only local scientific workstation; no external assets or arbitrary paths."""
 import json
 import secrets
+import tempfile
+from pathlib import Path
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
@@ -59,6 +61,19 @@ def create_server(root,host="127.0.0.1",port=8765):
                     job_id=parse_qs(url.query).get("id",[""])[0];return self._json(jobs.get(job_id))
                 if path=="/api/download":
                     return self._send(200,project.load().encode(),"application/octet-stream","mesh.mesh")
+                if path=="/api/report":
+                    from .reports import report
+                    with tempfile.TemporaryDirectory() as d:
+                        report(project.load(),d)
+                        return self._send(200,(Path(d)/"report.html").read_bytes(),"text/html; charset=utf-8","report.html")
+                if path=="/api/bundle":
+                    from .bundles import bundle
+                    revision=project.revision(project.head);plan=revision["plan"].get("plan")
+                    require(isinstance(plan,dict),"current revision has no replayable operation","unsupported")
+                    op=OperationPlan(**plan);mesh=project.load(revision["parent"]) if op.input_hash else None
+                    with tempfile.TemporaryDirectory() as d:
+                        p=Path(d)/"research.zip";bundle(op,p,mesh)
+                        return self._send(200,p.read_bytes(),"application/zip","research.zip")
                 if path=="/api/metadata":
                     d=project.load().to_dict();return self._json({"groups":d["groups"],"fields":d["fields"]})
                 self._json({"status":"unsupported"},404)
