@@ -23,11 +23,12 @@ def test_native_browser(tmp_path):
             page.route("**/*",route)
             page.goto(base)
             expect(page.locator("#status")).to_have_text("Ready",timeout=30000)
-            def run(button,expected="completed",hash_value=None):
+            def run(button,expected="completed",hash_value=None,while_running=None):
                 with page.expect_response(lambda r:r.url==base+"/api/jobs" and r.request.method=="POST") as response:
                     page.locator(button).click()
                 assert response.value.status==202
                 jid=response.value.json()["id"]
+                if while_running:while_running()
                 deadline=time.monotonic()+30
                 while time.monotonic()<deadline:
                     job=page.request.get(base+"/api/job?id="+jid).json()
@@ -77,6 +78,21 @@ def test_native_browser(tmp_path):
             expect(page.locator("#result")).to_contain_text("invalid_input")
             page.locator("#history").select_option(initial);page.locator("#undo").click()
             expect(page.locator("#hash")).to_contain_text(m.digest,timeout=30000)
+            # Real benchmark-sized background job: interact with camera while
+            # generation is dispatched, then check exact scientific output.
+            page.locator("#operation").select_option("generate")
+            page.locator("#parameters").fill('{"kind":"rectangle","parameters":{"width":1,"height":1,"nx":100,"ny":100}}')
+            expected_mesh=generate(DomainSpec.rectangle(1,1,100,100))
+            run("#execute",hash_value=expected_mesh.digest,while_running=lambda:page.locator("#zoom-in").click())
+            # Import an exact int64-ID fixture and use the actual browser metadata editor.
+            from aethermesh import Group,Field
+            big=Mesh([[0,0],[1,0],[0,1]],[[0,1,2]],"tri3",point_ids=[2**53+1,2**53+3,2**53+5],cell_ids=[2**53+7],groups=[Group("region","Region",2,(2**53+7,))],fields=[Field("id","cell",(2**53+9,))])
+            target=tmp_path/"large-ids.mesh";target.write_bytes(big.encode())
+            page.locator("#import-file").set_input_files(str(target));run("#import",hash_value=big.digest)
+            page.locator("#metadata").click()
+            expect(page.locator("#operation")).to_have_value("metadata")
+            assert str(2**53+7) in page.locator("#parameters").input_value() and str(2**53+9) in page.locator("#parameters").input_value()
+            run("#execute",hash_value=big.digest)
             assert not outside
             browser.close()
     finally:server.shutdown();server.server_close();server.jobs.close();thread.join(timeout=5)

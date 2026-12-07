@@ -12,14 +12,18 @@ PAIR_BUDGET=2_000_000
 
 def planar_intersections(mesh):
     polygons=shapely.polygons(mesh.points[mesh.cells])
-    invalid=[int(mesh.cell_ids[i]) for i in np.flatnonzero(~shapely.is_valid(polygons)|shapely.is_empty(polygons)|(shapely.area(polygons)<=0))]
-    if invalid:return invalid,[],[]
+    invalid_mask=~shapely.is_valid(polygons)|shapely.is_empty(polygons)|(shapely.area(polygons)<=0)
+    invalid=[int(mesh.cell_ids[i]) for i in np.flatnonzero(invalid_mask)]
+    valid_indices=np.flatnonzero(~invalid_mask)
+    polygons=polygons[valid_indices]
+    if not len(polygons):return invalid,[],[]
     tree=STRtree(polygons);overlaps=[];hanging=[];pairs=0
     batch=min(256,max(1,1_000_000//len(polygons)))
     for start in range(0,len(polygons),batch):
         ij=tree.query(polygons[start:start+batch],predicate="intersects");i=ij[0]+start;j=ij[1];keep=j>i;i=i[keep];j=j[keep]
         pairs+=len(i);require(pairs<=PAIR_BUDGET,"intersection candidate budget exceeded","resource_limit")
         intersections=shapely.intersection(polygons[i],polygons[j])
+        i,j=valid_indices[i],valid_indices[j]
         areas=shapely.area(intersections);empty=shapely.is_empty(intersections)
         positive=areas>0
         overlaps.extend((int(mesh.cell_ids[a]),int(mesh.cell_ids[b])) for a,b in zip(i[positive],j[positive]))

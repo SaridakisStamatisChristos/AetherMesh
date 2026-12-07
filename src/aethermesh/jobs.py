@@ -1,6 +1,7 @@
 """Bounded local worker queue with persisted states and optimistic revision commits."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import base64
 import sqlite3
 import threading
@@ -11,10 +12,29 @@ from .operations import OperationPlan, execute
 
 TERMINAL={"completed","failed","cancelled","interrupted","conflict"}
 
+def _acquire_owner(project):
+    path=project.root/".worker.lock"
+    require(path.resolve().is_relative_to(project.root),"worker lock path escape")
+    stream=path.open("a+b")
+    try:
+        if path.stat().st_size==0:stream.write(b"0");stream.flush()
+        stream.seek(0)
+        if os.name=="nt":
+            import msvcrt
+            msvcrt.locking(stream.fileno(),msvcrt.LK_NBLCK,1)
+        else:
+            import fcntl
+            fcntl.flock(stream.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
+        return stream
+    except OSError as exc:
+        stream.close()
+        raise MeshError("project already has an active worker owner","conflict") from exc
+
 class JobManager:
     def __init__(self,project,max_queue=4):
         require(type(max_queue) is int and 1<=max_queue<=16,"invalid queue limit")
         self.project=project;self.max_queue=max_queue;self.lock=threading.RLock()
+        self.owner=_acquire_owner(project)
         self.pool=ThreadPoolExecutor(max_workers=1,thread_name_prefix="aethermesh-worker")
         self.events={}
         with sqlite3.connect(project.db) as c:
@@ -91,3 +111,4 @@ class JobManager:
             return False
     def close(self):
         self.pool.shutdown(wait=True,cancel_futures=False)
+        if not self.owner.closed:self.owner.close()

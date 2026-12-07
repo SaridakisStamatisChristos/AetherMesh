@@ -11,6 +11,16 @@ from .contracts import MAX_POINTS,MAX_CELLS
 from .contracts import Mesh, Group, Field, MeshError, require, json_bytes, strict_json, MAX_BYTES
 from .topology import topology, cell_measures
 
+def _immutable(*args,**kwargs):raise TypeError("operation plan is immutable")
+class _FrozenDict(dict):
+    __setitem__=__delitem__=clear=pop=popitem=setdefault=update=__ior__=_immutable
+class _FrozenList(list):
+    __setitem__=__delitem__=append=clear=extend=insert=pop=remove=reverse=sort=__iadd__=__imul__=_immutable
+def _freeze(value):
+    if isinstance(value,dict):return _FrozenDict({k:_freeze(v) for k,v in value.items()})
+    if isinstance(value,list):return _FrozenList(_freeze(v) for v in value)
+    return value
+
 @dataclass(frozen=True)
 class OperationPlan:
     operation: str
@@ -29,10 +39,10 @@ class OperationPlan:
         require(isinstance(self.budgets,dict) and set(self.budgets)=={"points","cells","bytes"} and all(type(v) is int and 0<v<=limit for v,limit in zip((self.budgets["points"],self.budgets["cells"],self.budgets["bytes"]),(MAX_POINTS,MAX_CELLS,MAX_BYTES))),"invalid operation budgets")
         require(self.tolerance=={"relative":1e-10,"orientation":"exact-sign","physical_degeneracy":"zero measure"},"unsupported tolerance policy","unsupported")
         require(self.seed is None or type(self.seed) is int,"invalid seed")
-        object.__setattr__(self,"parameters",strict_json(json_bytes(self.parameters)))
-        object.__setattr__(self,"budgets",dict(self.budgets));object.__setattr__(self,"tolerance",dict(self.tolerance))
+        object.__setattr__(self,"parameters",_freeze(strict_json(json_bytes(self.parameters))))
+        object.__setattr__(self,"budgets",_freeze(dict(self.budgets)));object.__setattr__(self,"tolerance",_freeze(dict(self.tolerance)))
     def to_dict(self):
-        return {"operation":self.operation,"input_hash":self.input_hash,"parameters":self.parameters,"version":self.version,"expected_revision":self.expected_revision,"budgets":self.budgets,"tolerance":self.tolerance,"seed":self.seed}
+        return strict_json(json_bytes({"operation":self.operation,"input_hash":self.input_hash,"parameters":self.parameters,"version":self.version,"expected_revision":self.expected_revision,"budgets":self.budgets,"tolerance":self.tolerance,"seed":self.seed}))
     def signature(self):
         return hashlib.sha256(json_bytes(self.to_dict())).hexdigest()
 

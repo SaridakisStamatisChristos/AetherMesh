@@ -53,8 +53,8 @@ def test():
         run([PY,"-m","pytest","-q","tests/test_adversarial.py","tests/test_integrity_gates.py","tests/test_acceptance_anchors.py","--junitxml="+str(OUT/"independent-junit.xml")],work,"independent.txt",env)
 def performance():
     with tempfile.TemporaryDirectory(prefix="aethermesh-performance-") as work:
-        run([PY,ROOT/"scripts/benchmark.py","--output",OUT/"benchmark.json"],work,"benchmark-log.txt")
         run([PY,ROOT/"scripts/graphics.py",OUT/"graphics"],work,"graphics-log.txt")
+        run([PY,ROOT/"scripts/benchmark.py","--output",OUT/"benchmark.json"],work,"benchmark-log.txt")
     data=json.loads((OUT/"benchmark.json").read_text())
     misses=[r["name"] for r in data["workloads"] if not r["target_met"]]
     print("HOSTED RUNNER TARGET MISSES", misses)
@@ -64,6 +64,15 @@ def manifest():
     entries=[{"path":str(p.relative_to(ROOT)).replace(os.sep,"/"),"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"bytes":p.stat().st_size} for p in files if p.is_file() and p!=OUT/"manifest.json"]
     data={"source_sha":os.environ.get("GITHUB_SHA"),"run_id":os.environ.get("GITHUB_RUN_ID"),"os":platform.platform(),"python":sys.version,"cpu":platform.processor(),"logical_cores":os.cpu_count(),"limitations":["Hosted runner, not declared physical reference machine","Browser request interception is not OS-level air-gap isolation","Passing CI does not imply all acceptance anchors verified"],"files":entries}
     (OUT/"manifest.json").write_text(json.dumps(data,indent=2),encoding="utf-8")
+    for item in entries:
+        print("EVIDENCE_HASH",item["path"],item["sha256"],item["bytes"],flush=True)
+    if os.name!="nt" and sys.version_info[:2]==(3,11):
+        import base64
+        for name in ("graphics/annulus/mesh.svg","graphics/annulus/histogram.svg","graphics/tetra/mesh.svg","workbench-1280.png","benchmark.json"):
+            p=OUT/name
+            if not p.is_file():continue
+            raw=base64.b64encode(p.read_bytes()).decode()
+            for i in range(0,len(raw),4096):print("AETHER_B64",name,i,raw[i:i+4096],flush=True)
 if __name__=="__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")

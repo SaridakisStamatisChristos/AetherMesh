@@ -126,3 +126,20 @@ def test_estimated_memory_and_minimum_byte_preflight(monkeypatch):
     monkeypatch.setattr(g,"axis",lambda *a,**k:pytest.fail("allocation before byte rejection"))
     plan=OperationPlan("generate",parameters={"kind":"rectangle","parameters":{"width":1,"height":1,"nx":100,"ny":100}},budgets={"points":20000,"cells":30000,"bytes":100})
     assert execute(plan).status=="resource_limit"
+
+def test_plan_nested_immutability_and_export_copy():
+    p=OperationPlan("generate",parameters={"kind":"rectangle","parameters":{"width":1,"height":1,"nx":1,"ny":1}})
+    original=p.signature()
+    with pytest.raises(TypeError):p.parameters["parameters"]["width"]=2
+    with pytest.raises(TypeError):p.budgets["points"]=1
+    d=p.to_dict();d["parameters"]["parameters"]["width"]=3
+    assert p.signature()==original
+
+def test_job_owner_prevents_recovery_of_live_worker(tmp_path):
+    from aethermesh.jobs import JobManager
+    from aethermesh import Project
+    p=Project(tmp_path);a=JobManager(p)
+    try:
+        with pytest.raises(MeshError,match="active worker owner"):JobManager(p)
+    finally:a.close()
+    b=JobManager(p);b.close()
