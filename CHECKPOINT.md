@@ -1,3 +1,3 @@
 # AetherMesh checkpoint
 
-Branch feature/a-f-core. A1–A5, B1–B5 partial implementations. C1–C2 quality, incidence audit, planar overlap/contact detection and uncertified warped element reporting implemented in part. All mandatory gates remain unverified; CI runs 47846546164, 47846997435, 47847720153 failed with no jobs exposed. Next C3. Master handoff exact blob c2ca0ee68286b4ebd7ce865250ff41e04f655f52. No G–L work, no merge/tag.
+Branch feature/a-f-core. A1–A5/B1–B5/C1–C5 partial implementation. Conforming triangle and tetra refinement, field and group inheritance, explicit repair preview and bounded smoothing committed; tests written but not observed running. Current scientific limitations and remaining gates are in docs. CI runs 47846546164, 47846997435, 47847720153 failed without jobs exposed. Next D1. No mandatory package VERIFIED. G–L remain OPEN, no merge/tag.

@@ -9,3 +9,5 @@ from .domains import DomainSpec
 from .generate import generate
 from .quality import quality
 from .validate import validate
+from .refine import refine
+from .repair import repair_preview, apply_preview, smooth
