@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "decision_date": "2026-12-07",
+  "decision": "ACCEPTED",
+  "authority": "repository owner, explicit approval in conversation",
+  "scope": "F4 performance reference profile and dependent F5 closure for A–F only",
+  "approved_profile": {
+    "logical_cpu_affinity": 4,
+    "address_space_limit_bytes": 8589934592,
+    "runner": "hosted Linux x86-64",
+    "source_sha": "b748d15329fdc599c7316002c99648b1ca72eae5",
+    "run_id": 47869190485,
+    "benchmark": "docs/evidence/benchmark-b748d153.json",
+    "workloads_passed": 7,
+    "workloads_total": 7
+  },
+  "limitations": [
+    "The virtual-address-space cap is not equivalent to physical RAM; performance on arbitrary physical CPUs is not guaranteed.",
+    "No physical reference benchmark is claimed.",
+    "Exact v0.1.0 packaging must pass the native matrix before automated publication."
+  ],
+  "authorized": [
+    "F4 reference-profile deviation",
+    "F5 closure following evidence",
+    "release commit, tag and GitHub release"
+  ],
+  "not_authorized": [
+    "merge to main",
+    "G–L implementation"
+  ]
+}

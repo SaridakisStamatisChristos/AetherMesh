@@ -18,3 +18,8 @@ Development branch `feature/a-f-core`. Exact master handoff preserved (blob `c2c
 - All known audited software failures repaired. Strict A1–F3 28 VERIFIED; F4 physical reference evidence outstanding (hosted constrained profile green), F5 BLOCKED solely by that release dependency. No user waiver inferred.
 - See [qualification report](docs/QUALIFICATION.md), [ledger](docs/evidence/requirements.json), [exact record](docs/evidence/qualification-b748d153.json), and [raw benchmark](docs/evidence/benchmark-b748d153.json).
 - Evidence-only commit after native source and supplemental tests. Main untouched; no tag; G–L OPEN unchanged.
+
+## Owner-approved release disposition — 2026-12-07
+- The owner accepted the constrained hosted reference profile and explicitly authorized tag and release. F4/F5 are VERIFIED, giving 30/30 within approved scope. See docs/evidence/reference-profile-approval.json.
+- Version 0.1.0 is frozen in the release commit. Publication is conditioned on successful exact-version native qualification and artifact verification in the dedicated release workflow. The release evidence JSON records the tested source SHA and run; no success is claimed before publication.
+- Main remains untouched; G–L unchanged.

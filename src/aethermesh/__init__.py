@@ -1,5 +1,5 @@
 """Local scientific mesh engineering."""
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"
 from .registry import doctor, capabilities
 from .contracts import Mesh, Group, Field, MeshError
 from .projects import Project

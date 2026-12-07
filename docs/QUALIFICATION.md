@@ -1,6 +1,6 @@
 # A–F qualification disposition — 2026-12-07
 
-**28/30 strict gates verified; all executable hosted tests and performance targets passed.** F4 physical-reference performance evidence is outstanding; F5 strict closure remains held by that dependency. No known failing mandatory software test in the final observed runs.
+**30/30 gates verified under the explicitly approved hosted reference profile.** The owner accepted the F4 performance-reference deviation on 2026-12-07; F5 dependency closure is now satisfied. No known failing mandatory software test in the final observed runs. Publication of v0.1.0 is additionally gated by a full native matrix on the exact versioned source.
 
 ## Exact revisions
 
@@ -40,8 +40,8 @@
 | F1 | VERIFIED | all admitted report types, numeric regeneration and invalid diagnostics; supplemental offline references |
 | F2 | VERIFIED | tamper/traversal, interrupted publication, raw/derived integrity, exact replay, execution provenance and optional FFmpeg checks |
 | F3 | VERIFIED | rational orientation and analytical fixtures, independent coverage/transfer/conformity, native browser and SDK parity; 28 critical reruns per platform and six supplemental counterexamples |
-| F4 | IMPLEMENTED_UNVERIFIED | all seven workloads pass 4-logical-CPU/8-GiB address-space constrained hosted profile, real graphics, native wheels; physical mainstream reference machine unavailable |
-| F5 | BLOCKED | four native environments green; 95 mandatory tests + 28 independent reruns each; supplemental Linux wheel suite 100 passed, one intentional browser skip; formal closure held by F4 physical reference evidence |
+| F4 | VERIFIED | all seven workloads pass 4-logical-CPU/8-GiB address-space constrained hosted profile, real graphics, native wheels; physical mainstream reference machine unavailable; owner explicitly accepted constrained hosted profile |
+| F5 | VERIFIED | four native environments green; 95 mandatory tests + 28 independent reruns each; supplemental Linux wheel suite 100 passed, one intentional browser skip; F4 deviation approved; versioned release must pass exact-revision native CI |
 
 ## Performance boundary
 
@@ -49,4 +49,4 @@ The seven standard benchmarks passed with one warmup, three repeats, CPU affinit
 
 ## Release decision
 
-Retain feature/a-f-core. Complete physical-reference performance validation or obtain explicit user approval of the hosted-profile deviation before marking F4 and F5 VERIFIED. No merge, release tag, or change to G–L. Earlier negative results retained in Git history, CI links, and requirement evidence.
+The owner explicitly approved the hosted reference profile and requested a release tag and publication. See [approval](evidence/reference-profile-approval.json). F4 and F5 are verified under that decision. Publish v0.1.0 only after its exact-source native release workflow passes; the release assets record the new run and SHA. Retain feature/a-f-core without merging main; G–L remain OPEN. Earlier negative results retained in Git history, CI links, and requirement evidence.

@@ -871,7 +871,7 @@
     "id": "F4",
     "title": "Performance, documentation and packaging",
     "acceptance": "F1–F3. Benchmarks: structured 100x100 quad/triangle grid, 20x20x20 tetra box, topology/quality on 100k cells, 10k triangle refine, VTU roundtrip and report export. Compare equivalent semantics, 1 warmup + at least 3 raw repeats, median/range, CPU/runtime/deps and peak RSS plus Python allocation caveat. Proposed target on declared mainstream x86-64 4-core/8GB reference: each standard workload <=10 s median, <=1 GiB peak process RSS, no crash; flag missed targets, diagnose and repair or record explicit user-approved deviation before closure. No fabricated timings or extrapolation from CI to user devices. Create graphical README with actual mesh/quality outputs, architecture diagram and native screenshot, install docs, MIT or rights-compatible license, notices/SBOM, known limits, neutral exchange spec. Build package wheel and wheelhouse instructions.",
-    "status": "IMPLEMENTED_UNVERIFIED",
+    "status": "VERIFIED",
     "evidence": [
       {
         "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
@@ -894,15 +894,23 @@
         "scope": "Native installed-wheel matrix: 95 passed and 28 independent reruns per lane; supplementary Linux installed-wheel: 100 passed, one browser skip. Supplemental test-only descendant changes no runtime or package metadata.",
         "observed_or_gap": "Hosted reference profile passed; actual 4-core/8GB physical reference performance remains unmeasured.",
         "qualification_record": "docs/evidence/qualification-b748d153.json"
+      },
+      {
+        "decision": "Owner explicitly accepted constrained hosted performance profile on 2026-12-07",
+        "approval_record": "docs/evidence/reference-profile-approval.json",
+        "tested_candidate": "b748d15329fdc599c7316002c99648b1ca72eae5",
+        "native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47869190485",
+        "scope": "Seven benchmarks passed; approved deviation from physical reference, with limitation preserved.",
+        "observed_or_gap": "No unresolved acceptance gate under approved reference scope. Exact release packaging rerun required before publishing."
       }
     ],
-    "audit_status": "PARTIAL"
+    "audit_status": "VERIFIED"
   },
   {
     "id": "F5",
     "title": "Exact-revision release closure",
     "acceptance": "F1–F4. Freeze candidate, run full Windows/Ubuntu x Python 3.11/3.12 native matrix, installed-wheel tests outside source tree, no-index install, dependency check, real Chromium interaction, local network guard, independent critical fixture reruns, CLI and bundle replay; publish exact SHA, command vectors, environment, JUnit results, screenshot hashes, wheel SHA-256, artifact inventory, dependency inventory, evidence ledger, release notes and checkpoint. **Acceptance:** all mandatory A1–F5 criteria verified; optional skips explicitly distinguished, missing mandatory features block closure; correct any failures and rerun affected full final gate on exact source; no main merge/tag without explicit user approval. Docs-only descendant distinguished from tested source; if metadata/README changes wheel contents, disclose package artifact distinction. Do not modify G–L scope or other repos.",
-    "status": "BLOCKED",
+    "status": "VERIFIED",
     "evidence": [
       {
         "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
@@ -925,9 +933,17 @@
         "scope": "Native installed-wheel matrix: 95 passed and 28 independent reruns per lane; supplementary Linux installed-wheel: 100 passed, one browser skip. Supplemental test-only descendant changes no runtime or package metadata.",
         "observed_or_gap": "All executable hosted qualification checks passed; strict closure withheld until physical reference gate or explicit user-approved deviation.",
         "qualification_record": "docs/evidence/qualification-b748d153.json"
+      },
+      {
+        "decision": "Owner explicitly accepted constrained hosted performance profile on 2026-12-07",
+        "approval_record": "docs/evidence/reference-profile-approval.json",
+        "tested_candidate": "b748d15329fdc599c7316002c99648b1ca72eae5",
+        "native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47869190485",
+        "scope": "Four native lanes passed; dependency F4 closed by owner-approved profile. Release publication additionally gated by exact v0.1.0 wheel qualification.",
+        "observed_or_gap": "No unresolved acceptance gate under approved reference scope. Exact release packaging rerun required before publishing."
       }
     ],
-    "audit_status": "BLOCKED"
+    "audit_status": "VERIFIED"
   },
   {
     "id": "G1",

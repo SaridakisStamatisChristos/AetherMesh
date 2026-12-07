@@ -1,6 +1,6 @@
 # AetherMesh
 
-Independent, local-first mesh engineering laboratory — CPU-only operation, Python SDK, CLI and loopback browser workstation. Development candidate, not a released or solver-certified product.
+Independent, local-first mesh engineering laboratory — CPU-only operation, Python SDK, CLI and loopback browser workstation. Version 0.1.0 — initial A–F scope, not a solver-certified product.
 
 ## Actual scientific output
 
@@ -44,6 +44,6 @@ aethermesh convert fine.mesh fine.vtu --loss-policy reject
 aethermesh serve --host 127.0.0.1
 ```
 
-[Editable gallery](docs/GALLERY.md) · [Architecture](docs/ARCHITECTURE.md) · [Known limits](docs/KNOWN_LIMITS.md) · [Neutral exchange](docs/EXCHANGE.md) · [Original specification](docs/MASTER_HANDOFF_V1.md) · [Qualification audit](docs/QUALIFICATION_REPORT.md) · [Checkpoint](CHECKPOINT.md)
+[Editable gallery](docs/GALLERY.md) · [Architecture](docs/ARCHITECTURE.md) · [Known limits](docs/KNOWN_LIMITS.md) · [Neutral exchange](docs/EXCHANGE.md) · [Original specification](docs/MASTER_HANDOFF_V1.md) · [Qualification (30/30)](docs/QUALIFICATION.md) · [Historical audit](docs/QUALIFICATION_REPORT.md) · [Checkpoint](CHECKPOINT.md)
 
-[Raw seven-workload benchmark](docs/evidence/benchmark-617712f7.json) · [Graphics provenance](docs/evidence/graphics-617712f7.json). Hosted benchmark medians: all below 10 s and peak process RSS below 1 GiB. Not a physical-reference-machine claim. MIT; see [third-party notices](THIRD_PARTY_NOTICES.md).
+[Raw seven-workload benchmark](docs/evidence/benchmark-b748d153.json) · [Graphics provenance](docs/evidence/graphics-617712f7.json). Hosted benchmark medians: all below 10 s and peak process RSS below 1 GiB. Owner-approved hosted reference profile; not a physical-reference-machine claim. MIT; see [third-party notices](THIRD_PARTY_NOTICES.md).

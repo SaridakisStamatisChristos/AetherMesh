@@ -50,7 +50,7 @@ def test():
         run([PY,"-c","import aethermesh, pathlib, sys; p=pathlib.Path(aethermesh.__file__).resolve(); print(p); assert pathlib.Path(sys.prefix).resolve() in p.parents"],work,"installed-path.txt",env)
         run([PY,"-m","aethermesh.cli","doctor","--json"],work,"doctor.json",env)
         run([PY,"-m","pytest","-q","tests","--junitxml="+str(OUT/"junit.xml")],work,"pytest.txt",env)
-        run([PY,"-m","pytest","-q","tests/test_adversarial.py","tests/test_integrity_gates.py","tests/test_acceptance_anchors.py","--junitxml="+str(OUT/"independent-junit.xml")],work,"independent.txt",env)
+        run([PY,"-m","pytest","-q","tests/test_adversarial.py","tests/test_integrity_gates.py","tests/test_acceptance_anchors.py","tests/test_qualification_counterexamples.py","--junitxml="+str(OUT/"independent-junit.xml")],work,"independent.txt",env)
 def performance():
     with tempfile.TemporaryDirectory(prefix="aethermesh-performance-") as work:
         run([PY,ROOT/"scripts/graphics.py",OUT/"graphics"],work,"graphics-log.txt")
