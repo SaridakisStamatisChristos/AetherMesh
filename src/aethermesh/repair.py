@@ -4,7 +4,7 @@ import hashlib
 import math
 import numpy as np
 from scipy.spatial import cKDTree
-from .contracts import Mesh, MeshError, require, json_bytes
+from .contracts import Mesh, MeshError, require, json_bytes, facet_keys
 from .predicates import orientation
 from .validate import validate
 from .topology import topology
@@ -43,6 +43,13 @@ def repair_preview(mesh,*,duplicates=False,orphans=False,orient=False,weld_dista
         c=np.array([[mapping[int(j)] for j in row] for row in c])
         require(all(len(set(row))==len(row) for row in c),"weld collapses cells","quality_rejected")
         stable={pi[j]:pi[mapping[j]] for j in mapping}
+        oldkeys=facet_keys(mesh.cell_type,mesh.point_ids[mesh.cells]);merged={}
+        if mesh.dimension>1:
+            memberships={k:frozenset(g.id for g in groups if g.dimension==mesh.dimension-1 and k in g.members) for k in oldkeys}
+            for k,tags in memberships.items():
+                dest=tuple(sorted(stable[i] for i in k))
+                require(dest not in merged or merged[dest]==tags,"weld merges differently labeled facets","quality_rejected")
+                merged[dest]=tags
         updated=[]
         for g in groups:
             if g.dimension==0:members=tuple(sorted(set(stable[i] for i in g.members)))

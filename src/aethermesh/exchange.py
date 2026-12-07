@@ -43,6 +43,9 @@ def _sidecar(path):
     return Path(str(path)+".aether.json")
 
 def _validate_vtu(data):
+    try:decoded=data.decode("utf-8")
+    except UnicodeError as exc:raise MeshError("VTU requires UTF-8 XML","unsupported") from exc
+    require("\x00" not in decoded,"NUL in VTU XML")
     low=data.lower()
     require(b"<!doctype" not in low and b"<!entity" not in low and b"<?xml-stylesheet" not in low,"external XML declarations prohibited")
     try:root=ET.fromstring(data)
@@ -64,7 +67,9 @@ def _validate_vtu(data):
     require(0<p<=MAX_POINTS and 0<c<=MAX_CELLS,"VTU resource budget","resource_limit")
     points=piece.find("./Points/DataArray")
     require(points is not None and len((points.text or "").split())==3*p,"VTU point length mismatch")
-    arrays={a.get("Name"):a for a in piece.findall("./Cells/DataArray")}
+    cell_arrays=piece.findall("./Cells/DataArray")
+    arrays={a.get("Name"):a for a in cell_arrays}
+    require(len(cell_arrays)==3,"duplicate VTU cell array")
     require(set(arrays)=={"connectivity","offsets","types"},"invalid VTU cell arrays")
     offsets=[int(x) for x in (arrays["offsets"].text or "").split()]
     types=[int(x) for x in (arrays["types"].text or "").split()]
@@ -73,8 +78,12 @@ def _validate_vtu(data):
     require(all(t in vtk_arity for t in types),"unsupported VTU high-order/mixed cells","unsupported")
     expected=np.cumsum([vtk_arity[t] for t in types]).tolist()
     require(offsets==expected and len((arrays["connectivity"].text or "").split())==expected[-1],"VTU connectivity mismatch")
+    require(len(set(types))==1,"mixed top-dimensional types unsupported","unsupported")
+    require(all(0<=int(x)<p for x in (arrays["connectivity"].text or "").split()),"VTU connectivity out of range")
     for parent,size in (("PointData",p),("CellData",c)):
-        for a in piece.findall("./"+parent+"/DataArray"):
+        block=piece.findall("./"+parent+"/DataArray")
+        require(len({a.get("Name") for a in block})==len(block),"duplicate VTU field name")
+        for a in block:
             n=int(a.get("NumberOfComponents","1"))
             require(len((a.text or "").split())==size*n,"VTU data length mismatch")
 
@@ -239,12 +248,59 @@ def _read_msh41(data,unit,coordinate_dimension=None):
         if isinstance(exc,MeshError):raise
         raise MeshError("malformed MSH 4.1 section") from exc
 
+def _read_msh22(data,unit,coordinate_dimension=None):
+    """Sparse IDs mapped through dictionaries; no max-tag sized allocation."""
+    version,s=_msh_sections(data)
+    require(version=="2.2" and unit is not None,"MSH 2.2 requires explicit units")
+    require(not any(k in s for k in ("NodeData","ElementData","Entities")),"unsupported MSH 2.2 section; no silent loss","unsupported")
+    try:
+        ids=[];points=[];seen=set()
+        for line in s["Nodes"][1:]:
+            a=line.split();require(len(a)==4,"invalid MSH node")
+            i=int(a[0]);require(0<i<=2**63-1 and i not in seen,"invalid or duplicate node ID")
+            seen.add(i);ids.append(i);points.append(tuple(float(v) for v in a[1:]))
+        lookup={v:i for i,v in enumerate(ids)}
+        kinds={v:k for k,v in MSH_TYPES.items()};kinds[15]="vertex"
+        names={}
+        if "PhysicalNames" in s:
+            lines=s["PhysicalNames"];require(int(lines[0])==len(lines)-1,"physical names count mismatch")
+            for line in lines[1:]:
+                d,t,n=line.split(maxsplit=2);key=(int(d),int(t))
+                require(0<=key[0]<=3 and key[1]>0 and key not in names and len(n)>=2 and n[0]==n[-1]=='"',"invalid physical name")
+                names[key]=n[1:-1]
+        rows=[];seen=set()
+        for line in s["Elements"][1:]:
+            a=list(map(int,line.split()));require(len(a)>=3,"short MSH element")
+            eid,typ,nt=a[:3];require(0<eid<=2**63-1 and eid not in seen,"invalid or duplicate element ID")
+            require(typ in kinds,"unsupported MSH element type","unsupported")
+            kind=kinds[typ];d=0 if kind=="vertex" else DIM[kind];arity=1 if kind=="vertex" else ARITY[kind]
+            require(0<=nt<=2 and len(a)==3+nt+arity,"unsupported MSH tags or invalid connectivity","unsupported")
+            tag=a[3] if nt else 0;verts=tuple(a[3+nt:])
+            require(tag>=0 and all(v in lookup for v in verts),"invalid physical tag or node reference")
+            seen.add(eid);rows.append((d,kind,eid,verts,tag))
+        dim=max(r[0] for r in rows);primary=[r for r in rows if r[0]==dim]
+        require(dim>0 and len({r[1] for r in primary})==1,"mixed top-dimensional cells unsupported","unsupported")
+        p=np.asarray(points);coord=3 if coordinate_dimension is None else coordinate_dimension
+        require(type(coord) is int and dim<=coord<=3 and np.all(p[:,coord:]==0),"invalid explicit coordinate dimension")
+        mesh=Mesh(p[:,:coord],[[lookup[v] for v in r[3]] for r in primary],primary[0][1],unit,point_ids=ids,cell_ids=[r[2] for r in primary])
+        by_group={}
+        for d,kind,eid,verts,tag in rows:
+            require(d in (0,dim-1,dim),"unsupported feature dimension","unsupported")
+            require(d==dim or tag>0,"untagged lower-dimensional elements cannot be preserved","unsupported")
+            if tag:
+                member=eid if d==dim else verts[0] if d==0 else tuple(sorted(verts))
+                by_group.setdefault((d,tag),set()).add(member)
+        return replace(mesh,groups=tuple(Group(f"gmsh:{d}:{t}",names.get((d,t),f"physical_{t}"),d,tuple(m)) for (d,t),m in sorted(by_group.items())))
+    except (ValueError,TypeError,KeyError,IndexError,OverflowError) as exc:
+        if isinstance(exc,MeshError):raise
+        raise MeshError("invalid MSH 2.2 data") from exc
+
 def _meshio_read(data,fmt,unit,coordinate_dimension=None):
     if fmt=="vtu":_validate_vtu(data);backend="vtu";suffix=".vtu"
     else:
         version,_=_msh_sections(data)
         if version=="4.1":return _read_msh41(data,unit,coordinate_dimension)
-        backend="gmsh";suffix=".msh"
+        return _read_msh22(data,unit,coordinate_dimension)
     meshio=_meshio()
     with tempfile.TemporaryDirectory() as d:
         path=Path(d)/("input"+suffix);path.write_bytes(data)
@@ -317,11 +373,12 @@ def _msh_write(mesh,fmt):
     for cid,row in zip(mesh.cell_ids,mesh.cells):
         records.append((d,MSH_TYPES[mesh.cell_type],tuple(int(i)+1 for i in row),tuple(entries.get((d,int(cid)),()))))
     id_to_index={int(i):j+1 for j,i in enumerate(mesh.point_ids)}
+    incidence=oriented_incidence(mesh)
     for (dim,member),ts in sorted(entries.items(),key=lambda item:(item[0][0],str(item[0][1]))):
         if dim==d:continue
         if dim==0:row=(id_to_index[member],);typ=15
         else:
-            row=tuple(id_to_index[i] for i in oriented_incidence(mesh)[member][0][1])
+            row=tuple(id_to_index[i] for i in incidence[member][0][1])
             typ={2:1,3:2,4:3}[len(row)]
         records.append((dim,typ,row,tuple(ts)))
     names=[]
@@ -408,7 +465,9 @@ def write_mesh(mesh,path,loss_policy="reject",fmt=None):
     sidecar={"schema":1,"format":fmt,"external_sha256":sha(data),"mesh_sha256":mesh.digest,"mesh":mesh.to_dict(),"native_losses":losses}
     encoded=json_bytes(sidecar)
     require(len(data)<=MAX_BYTES and len(encoded)<=MAX_BYTES,"exchange size budget","resource_limit")
-    if loss_policy=="allow":atomic_write(path,data)
+    if loss_policy=="allow":
+        require(not _sidecar(path).exists(),"existing sidecar would become stale; choose a fresh target","conflict")
+        atomic_write(path,data)
     else:
         # The sidecar is published last; hash binding detects interrupted/mismatched pairs.
         atomic_write(path,data);atomic_write(_sidecar(path),encoded)

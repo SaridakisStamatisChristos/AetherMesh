@@ -1,6 +1,7 @@
 """Bounded local worker queue with persisted states and optimistic revision commits."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+import base64
 import sqlite3
 import threading
 import time
@@ -59,6 +60,9 @@ class JobManager:
                 job.update(state="running",progress=.1);self._put(job)
             plan=OperationPlan(**job["plan"])
             mesh=self.project.load(job["revision"]) if plan.input_hash is not None else None
+            if plan.operation=="import":
+                for name in ("raw","sidecar"):
+                    if plan.parameters.get(name):self.project.put(base64.b64decode(plan.parameters[name],validate=True))
             result=execute(plan,mesh,cancel=event.is_set)
             with self.lock:
                 if event.is_set() or result.status=="cancelled":

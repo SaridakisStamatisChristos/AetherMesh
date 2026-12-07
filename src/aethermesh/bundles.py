@@ -33,6 +33,7 @@ def load_bundle(path):
             require(sum(i.file_size for i in infos)<=MAX_BYTES,"archive logical budget exceeded","resource_limit")
             entries={i.filename:z.read(i) for i in infos}
         m=strict_json(entries.pop("manifest.json"))
+        require(isinstance(m,dict) and set(m)=={"schema","dependencies","budgets","seed","lineage","files"},"invalid research manifest")
         require(m["schema"]==1,"unsupported research schema","unsupported")
         require(set(m["files"])==set(entries),"manifest entries mismatch")
         for k,v in entries.items():require(m["files"][k]=={"sha256":_sha(v),"bytes":len(v)},"archive artifact integrity failure","io_failure")
@@ -43,6 +44,7 @@ def load_bundle(path):
         if "output.mesh" in entries:require(Mesh.decode(entries["output.mesh"]).digest==result["output_hash"],"archive output mismatch")
         require(result["signature"]==plan.signature(),"archive plan mismatch")
         return m,plan,mesh,result
+    except MeshError:raise
     except (zipfile.BadZipFile,RuntimeError,KeyError,TypeError,ValueError) as exc:raise MeshError("invalid research archive: "+str(exc)) from exc
 def replay(path):
     manifest,plan,mesh,expected=load_bundle(path)
