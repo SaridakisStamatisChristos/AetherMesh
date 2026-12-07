@@ -152,10 +152,99 @@ def _cell_signature(mesh):
     p=_padded(mesh)
     return Counter(tuple(tuple(float(x) for x in p[i]) for i in c) for c in mesh.cells)
 
+def _read_msh41(data,unit,coordinate_dimension=None):
+    """Bounded ASCII reader for 4.1, including mixed tagged/untagged entities.
+
+    meshio 5.3.5 drops physical-data blocks on untagged entities; the
+    native entity table is the authoritative source of every physical tag.
+    """
+    version,sections=_msh_sections(data)
+    require(version=="4.1","expected MSH 4.1")
+    require(unit is not None,"external mesh has no authoritative units; specify unit")
+    require(not any(k in sections for k in ("NodeData","ElementData")),"MSH 4.1 data sections unsupported; no silent loss","unsupported")
+    try:
+        entities={}
+        if "Entities" in sections:
+            lines=sections["Entities"];counts=list(map(int,lines[0].split()))
+            require(len(counts)==4 and all(0<=n<=MAX_CELLS*2 for n in counts) and sum(counts)==len(lines)-1,"invalid entity counts")
+            idx=1
+            for dim,n in enumerate(counts):
+                for _ in range(n):
+                    t=lines[idx].split();idx+=1
+                    tag=int(t[0]);offset=4 if dim==0 else 7
+                    require(tag>0 and (dim,tag) not in entities,"duplicate/invalid entity")
+                    require(all(math.isfinite(float(x)) for x in t[1:offset]),"nonfinite entity bounds")
+                    num=int(t[offset]);require(0<=num<=len(t)-offset-1,"invalid physical tag count")
+                    tags=tuple(int(x) for x in t[offset+1:offset+1+num])
+                    require(all(x>0 for x in tags) and len(set(tags))==len(tags),"invalid physical tags")
+                    rem=t[offset+1+num:]
+                    if dim:
+                        require(bool(rem) and int(rem[0])==len(rem)-1,"invalid entity boundary list")
+                    else:require(not rem,"invalid point entity")
+                    entities[(dim,tag)]=tags
+        names={}
+        if "PhysicalNames" in sections:
+            lines=sections["PhysicalNames"];require(int(lines[0])==len(lines)-1,"physical names count mismatch")
+            for line in lines[1:]:
+                dim,tag,name=line.split(maxsplit=2);key=(int(dim),int(tag))
+                require(0<=key[0]<=3 and key[1]>0 and key not in names and len(name)>=2 and name[0]==name[-1]=='"',"invalid physical name")
+                names[key]=name[1:-1]
+        tokens=iter(" ".join(sections["Nodes"]).split())
+        nb,npnt,minid,maxid=(int(next(tokens)) for _ in range(4))
+        points=[];point_ids=[];seen=set()
+        require(0<npnt<=MAX_POINTS and 0<nb<=npnt,"node count budget","resource_limit")
+        for _ in range(nb):
+            dim,entity,parametric,n=(int(next(tokens)) for _ in range(4))
+            require(0<=dim<=3 and entity>0 and parametric==0 and 0<n<=npnt-len(points),"unsupported/invalid node block")
+            require(not entities or (dim,entity) in entities,"unknown node entity")
+            ids=[int(next(tokens)) for _ in range(n)]
+            require(all(0<x<=2**63-1 for x in ids) and len(set(ids))==n and not seen.intersection(ids),"invalid node IDs")
+            seen.update(ids);point_ids.extend(ids)
+            points.extend(tuple(float(next(tokens)) for _ in range(3)) for _ in range(n))
+        require(next(tokens,None) is None and len(points)==npnt and min(point_ids)==minid and max(point_ids)==maxid,"node header mismatch")
+        lookup={v:i for i,v in enumerate(point_ids)}
+        tokens=iter(" ".join(sections["Elements"]).split())
+        nb,ne,minid,maxid=(int(next(tokens)) for _ in range(4))
+        require(0<ne<=MAX_CELLS*2 and 0<nb<=ne,"element count budget","resource_limit")
+        inverse={v:k for k,v in MSH_TYPES.items()};inverse[15]="vertex"
+        records=[];seen=set()
+        for _ in range(nb):
+            dim,entity,typ,n=(int(next(tokens)) for _ in range(4))
+            require(typ in inverse,"unsupported MSH element type","unsupported")
+            kind=inverse[typ];arity=1 if kind=="vertex" else ARITY[kind]
+            require(dim==(0 if kind=="vertex" else DIM[kind]) and 0<n<=ne-len(records),"invalid element block")
+            require(not entities or (dim,entity) in entities,"unknown element entity")
+            tags=entities.get((dim,entity),())
+            for _ in range(n):
+                eid=int(next(tokens));ids=tuple(int(next(tokens)) for _ in range(arity))
+                require(0<eid<=2**63-1 and eid not in seen and all(i in lookup for i in ids),"invalid element ID/connectivity")
+                seen.add(eid);records.append((dim,kind,eid,ids,tags))
+        require(next(tokens,None) is None and len(records)==ne and min(seen)==minid and max(seen)==maxid,"element header mismatch")
+        d=max(r[0] for r in records);primary=[r for r in records if r[0]==d]
+        kinds={r[1] for r in primary}
+        require(d>0 and len(kinds)==1 and len(primary)<=MAX_CELLS,"unsupported mixed top-dimensional cells","unsupported")
+        kind=next(iter(kinds));p=np.asarray(points)
+        coord=3 if coordinate_dimension is None else coordinate_dimension
+        require(type(coord) is int and d<=coord<=3 and np.all(p[:,coord:]==0),"invalid explicit coordinate dimension")
+        mesh=Mesh(p[:,:coord],[[lookup[i] for i in r[3]] for r in primary],kind,unit,point_ids=point_ids,cell_ids=[r[2] for r in primary])
+        by_group={}
+        for dim,_,eid,ids,tags in records:
+            require(dim in (0,d-1,d),"unsupported lower-dimensional feature","unsupported")
+            require(dim==d or bool(tags),"untagged lower-dimensional elements cannot be preserved","unsupported")
+            member=eid if dim==d else ids[0] if dim==0 else tuple(sorted(ids))
+            for tag in tags:by_group.setdefault((dim,tag),set()).add(member)
+        groups=[Group(f"gmsh:{dim}:{tag}",names.get((dim,tag),f"physical_{tag}"),dim,tuple(members)) for (dim,tag),members in sorted(by_group.items())]
+        return replace(mesh,groups=tuple(groups))
+    except (StopIteration,IndexError,TypeError,KeyError,OverflowError,ValueError) as exc:
+        if isinstance(exc,MeshError):raise
+        raise MeshError("malformed MSH 4.1 section") from exc
+
 def _meshio_read(data,fmt,unit,coordinate_dimension=None):
     if fmt=="vtu":_validate_vtu(data);backend="vtu";suffix=".vtu"
     else:
-        version,_=_msh_sections(data);backend="gmsh";suffix=".msh"
+        version,_=_msh_sections(data)
+        if version=="4.1":return _read_msh41(data,unit,coordinate_dimension)
+        backend="gmsh";suffix=".msh"
     meshio=_meshio()
     with tempfile.TemporaryDirectory() as d:
         path=Path(d)/("input"+suffix);path.write_bytes(data)
