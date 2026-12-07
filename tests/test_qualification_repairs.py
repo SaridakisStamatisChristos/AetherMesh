@@ -87,3 +87,32 @@ def test_gallery_exchange_surface_and_analytic():
     d["steps"][0]["parameters"]["parameters"]["width"]=3
     r=execute(OperationPlan("gallery",parameters={"name":"rectangle-tri","definition":d}))
     assert r.status=="ok" and sum(cell_measures(r.mesh))==pytest.approx(3)
+
+def test_archive_import_raw_and_missing_output(tmp_path):
+    import base64,json,zipfile
+    from aethermesh.bundles import bundle,load_bundle,replay
+    m=generate(DomainSpec.line(1,2))
+    p=OperationPlan("import",parameters={"format":"canonical","raw":base64.b64encode(m.encode()).decode()},seed=17)
+    target=tmp_path/"raw.zip"
+    bundle(p,target)
+    with zipfile.ZipFile(target) as z:entries={k:z.read(k) for k in z.namelist()}
+    assert entries["import-raw.bin"]==m.encode()
+    assert replay(target)["matched"]
+    manifest=json.loads(entries["manifest.json"])
+    del manifest["files"]["output.mesh"];del entries["output.mesh"]
+    entries["manifest.json"]=json.dumps(manifest).encode()
+    with zipfile.ZipFile(target,"w") as z:
+        for k,v in entries.items():z.writestr(k,v)
+    with pytest.raises(MeshError,match="missing output"):
+        load_bundle(target)
+
+def test_animation_optional(tmp_path,monkeypatch):
+    from aethermesh.bundles import animate_refinement,animation_capability
+    m=generate(DomainSpec.rectangle(1,1,1,1))
+    if animation_capability()["available"]:
+        r=animate_refinement(m,tmp_path/"refine.mp4",1,2)
+        assert r["frames"]==2 and b"ftyp" in (tmp_path/"refine.mp4").read_bytes()[:32]
+        assert r["mesh_hashes"]==[m.digest,refine(m).mesh.digest]
+    monkeypatch.setattr("shutil.which",lambda n:None)
+    with pytest.raises(MeshError,match="unavailable"):animate_refinement(m,tmp_path/"absent.mp4")
+    assert not (tmp_path/"absent.mp4").exists()

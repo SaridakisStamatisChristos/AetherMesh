@@ -38,7 +38,7 @@ def acquire():
     run([PY,"-m","pip","install","--no-index","--find-links",WHEELHOUSE,"aethermesh","pytest","playwright"])
     run([PY,"-m","playwright","install",*(["--with-deps"] if sys.platform=="linux" else []),"chromium"])
 def test():
-    env = dict(os.environ, AETHER_REQUIRE_BROWSER="1", AETHER_EVIDENCE_DIR=str(OUT), PYTHONPATH="")
+    env = dict(os.environ, AETHER_REQUIRE_BROWSER="1", AETHER_REQUIRE_OFFLINE="1", AETHER_EVIDENCE_DIR=str(OUT), PYTHONPATH="")
     with tempfile.TemporaryDirectory(prefix="aethermesh-qualification-") as work:
         work = Path(work)
         shutil.copytree(ROOT / "tests", work / "tests")
@@ -60,7 +60,7 @@ def performance():
     if misses: raise SystemExit("Hosted benchmark target missed: "+", ".join(misses))
 def manifest():
     files = sorted([*OUT.rglob("*"),*(ROOT/"dist").glob("*.whl")])
-    entries=[{"path":str(p.relative_to(ROOT)).replace(os.sep,"/"),"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"bytes":p.stat().st_size} for p in files if p.is_file() and p.name!="manifest.json"]
+    entries=[{"path":str(p.relative_to(ROOT)).replace(os.sep,"/"),"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"bytes":p.stat().st_size} for p in files if p.is_file() and p!=OUT/"manifest.json"]
     data={"source_sha":os.environ.get("GITHUB_SHA"),"run_id":os.environ.get("GITHUB_RUN_ID"),"os":platform.platform(),"python":sys.version,"cpu":platform.processor(),"logical_cores":os.cpu_count(),"limitations":["Hosted runner, not declared physical reference machine","Browser request interception is not OS-level air-gap isolation","Passing CI does not imply all acceptance anchors verified"],"files":entries}
     (OUT/"manifest.json").write_text(json.dumps(data,indent=2),encoding="utf-8")
 if __name__=="__main__":
