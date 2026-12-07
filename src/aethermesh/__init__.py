@@ -7,3 +7,5 @@ from .topology import topology, cell_measures
 from .operations import OperationPlan, OperationResult, execute
 from .domains import DomainSpec
 from .generate import generate
+from .quality import quality
+from .validate import validate
