@@ -65,3 +65,17 @@ def report(mesh,directory):
     for name,raw in artifacts.items():atomic_write(out/name,raw)
     manifest={"schema":1,"mesh_hash":mesh.digest,"status":validation["status"],"artifacts":{k:{"sha256":hashlib.sha256(v).hexdigest(),"bytes":len(v)} for k,v in artifacts.items()}}
     atomic_write(out/"manifest.json",json_bytes(manifest));return manifest
+
+def regenerate_plots(report_json,directory):
+    """Regenerate figures from exported numeric view; no mesh recomputation."""
+    from .projects import bounded_read
+    from .contracts import strict_json,require
+    data=strict_json(bounded_read(report_json))
+    require(data.get("schema")==1 and isinstance(data.get("view"),dict),"unsupported report schema")
+    out=Path(directory);out.mkdir(parents=True,exist_ok=True)
+    view=data["view"];artifacts={}
+    for name,hist in (("mesh",False),("histogram",True)):
+        for fmt in ("png","svg"):
+            raw=_figure(view,hist,fmt);filename=name+"."+fmt
+            atomic_write(out/filename,raw);artifacts[filename]=hashlib.sha256(raw).hexdigest()
+    return {"mesh_hash":data["mesh_hash"],"artifacts":artifacts,"scope":"numeric-data regeneration; pixel identity not promised"}

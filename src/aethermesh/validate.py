@@ -63,8 +63,18 @@ def _validate(mesh):
         for g in mesh.groups:
             if g.dimension==mesh.dimension-1:
                 group_audit[g.id]={"exterior":len(set(g.members)&b),"interior":len(set(g.members)&interior),"other":len(set(g.members)-b-interior)}
+        surface_orientation=None
+        if mesh.cell_type=="tri3" and mesh.points.shape[1]==3:
+            surface_orientation={"open_edges":topo["boundary"],"closed":not topo["boundary"] and not topo["nonmanifold"],"consistent":not topo["orientation_conflicts"] and not topo["nonmanifold"],"signed_enclosed_volume":None,"outward":None}
+            if surface_orientation["closed"] and surface_orientation["consistent"]:
+                # Signed enclosed volume about a local origin; orientation for disconnected shells is per component.
+                import math
+                p=mesh.points[mesh.cells]-mesh.points[0]
+                vol=math.fsum(float(x) for x in np.einsum("ij,ij->i",p[:,0],np.cross(p[:,1],p[:,2]))/6)
+                if math.isfinite(vol):surface_orientation["signed_enclosed_volume"]=vol
+                if topo["components"]==1:surface_orientation["outward"]=vol>0 if math.isfinite(vol) and vol!=0 else None
         return {"status":status,"issues":issues,"uncertified_cells":uncertified,"topology":topo,"quality":report,
-                "group_audit":group_audit,"intersection_scope":scope,"solver_ready":False,
+                "group_audit":group_audit,"surface_orientation":surface_orientation,"intersection_scope":scope,"solver_ready":False,
                 "mesh_hash":mesh.digest}
     except MeshError as exc:
         return {"status":exc.status,"diagnostics":[str(exc)],"mesh_hash":mesh.digest,"solver_ready":False}

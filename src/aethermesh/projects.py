@@ -65,7 +65,9 @@ class Project:
         return self.put(bounded_read(path))
     def save(self,mesh,plan,expected_head):
         require(isinstance(mesh,Mesh),"expected mesh")
+        require(isinstance(plan,dict),"revision plan must be an object")
         encoded=json_bytes(plan)
+        require(len(encoded)<=MAX_BYTES,"revision plan exceeds byte budget","resource_limit")
         key=self.put(mesh.encode())
         revision=digest(json_bytes({"parent":expected_head,"mesh":key,"plan":plan}))
         with sqlite3.connect(self.db,timeout=10,isolation_level=None) as c:
@@ -86,6 +88,7 @@ class Project:
         return Mesh.decode(self.get(row[1]))
 
     def history(self,limit=20):
+        require(type(limit) is int and 1<=limit<=20,"history limit must be 1..20")
         with sqlite3.connect(self.db) as c:
             rows=c.execute("SELECT id,parent,mesh,plan FROM revisions ORDER BY rowid DESC LIMIT ?",(limit,)).fetchall()
         result=[]
