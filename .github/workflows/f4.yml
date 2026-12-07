@@ -1,0 +1,52 @@
+name: Scoped F4 performance and browser
+"on":
+  push:
+    branches: [feature/a-f-core]
+    paths: ['scripts/f4-trigger.txt']
+permissions:
+  contents: read
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Build and acquire
+        run: |
+          python -m pip install build
+          python -m build --wheel
+          python -m pip download --only-binary=:all: --dest wheelhouse dist/*.whl pytest playwright
+          python -m venv /tmp/aethermesh-f4
+          /tmp/aethermesh-f4/bin/python -m pip install --no-index --find-links=wheelhouse aethermesh pytest playwright
+          /tmp/aethermesh-f4/bin/python -m playwright install --with-deps chromium
+      - name: Test browser and installed wheel
+        env:
+          AETHER_REQUIRE_BROWSER: "1"
+          AETHER_EVIDENCE_DIR: "${{ github.workspace }}/evidence"
+        run: |
+          mkdir -p evidence
+          /tmp/aethermesh-f4/bin/python -m pytest -q tests --junitxml=evidence/junit.xml
+      - name: Performance and scientific plots
+        run: |
+          /tmp/aethermesh-f4/bin/python scripts/benchmark.py --output evidence/benchmark.json
+          /tmp/aethermesh-f4/bin/python scripts/graphics.py evidence/graphics
+          /tmp/aethermesh-f4/bin/python -m pip freeze > evidence/dependencies.txt
+          sha256sum dist/*.whl evidence/workbench*.png
+          python - <<'PY'
+          import base64, pathlib, hashlib
+          for p in (pathlib.Path('evidence/graphics/annulus/mesh.svg'),pathlib.Path('evidence/graphics/annulus/histogram.svg'),pathlib.Path('evidence/graphics/tetra/mesh.svg'),pathlib.Path('evidence/workbench-1280.png'),pathlib.Path('evidence/benchmark.json')):
+              data=p.read_bytes()
+              print('AETHER_HASH',p.name,hashlib.sha256(data).hexdigest())
+              s=base64.b64encode(data).decode()
+              for i in range(0,len(s),8192):print('AETHER_B64',p.parent.name+'-'+p.name,i,s[i:i+8192])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f4-scoped-evidence
+          path: |
+            evidence/
+            dist/
