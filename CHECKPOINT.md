@@ -1,3 +1,3 @@
 # AetherMesh checkpoint
 
-Branch feature/a-f-core. A1–A5/B1–B5/C1–C5 partial implementation. Conforming triangle and tetra refinement, field and group inheritance, explicit repair preview and bounded smoothing committed; tests written but not observed running. Current scientific limitations and remaining gates are in docs. CI runs 47846546164, 47846997435, 47847720153 failed without jobs exposed. Next D1. No mandatory package VERIFIED. G–L remain OPEN, no merge/tag.
+Branch feature/a-f-core. A1–D5 partial code, including bounded ASCII VTU/MSH, STL explicit identity, hash-bound sidecars, neutral group manifests, conversion and comparison. Not yet native-qualified: meshio absent in local runtime and remote CI has failed without exposed jobs. No package VERIFIED. Next E1. Prior CI failures 47846546164, 47846997435, 47847720153 preserved. G–L remain OPEN; no main merge/tag.
