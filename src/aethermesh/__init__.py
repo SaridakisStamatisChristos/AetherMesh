@@ -5,3 +5,5 @@ from .contracts import Mesh, Group, Field, MeshError
 from .projects import Project
 from .topology import topology, cell_measures
 from .operations import OperationPlan, OperationResult, execute
+from .domains import DomainSpec
+from .generate import generate
