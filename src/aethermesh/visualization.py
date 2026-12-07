@@ -6,6 +6,7 @@ from shapely import union_all
 from .contracts import require, MeshError
 from .topology import oriented_incidence, EDGES
 from .quality import quality, affine
+from .validate import validate
 
 MAX_PRIMITIVES=100_000
 
@@ -14,6 +15,17 @@ def view_data(mesh,max_primitives=MAX_PRIMITIVES):
     try:q=quality(mesh);rows={r["id"]:r for r in q["rows"]};metric=q["metric"];aggregate=q["aggregate"]
     except MeshError:
         rows={};metric="unavailable";aggregate={}
+    # Retain every cell implicated by the integrity audit, not merely low quality.
+    audit=validate(mesh)
+    issues=audit.get("issues",{})
+    incident=oriented_incidence(mesh)
+    bad=set(issues.get("invalid_cells",()))|set(issues.get("invalid_polygons",()))|set(issues.get("repeated_vertices",()))|set(audit.get("uncertified_cells",()))
+    for name in ("duplicate_cells","overlapping_cells","nonconforming_contacts"):
+        for pair in issues.get(name,()):bad.update(pair[:2])
+    for name in ("nonmanifold","orientation_conflicts"):
+        for key in issues.get(name,()):bad.update(e[0] for e in incident.get(key,()))
+    if "issues" not in audit:bad.update(map(int,mesh.cell_ids))
+    for cid in bad:rows.setdefault(cid,{})["invalid"]=True
     lookup={int(i):j for j,i in enumerate(mesh.point_ids)}
     cell_index={int(i):j for j,i in enumerate(mesh.cell_ids)}
     groups={};regions={}
@@ -24,7 +36,7 @@ def view_data(mesh,max_primitives=MAX_PRIMITIVES):
             for k in g.members:regions.setdefault(k,[]).append(g.id)
     primitives=[]
     if mesh.dimension==3:
-        for key,entries in oriented_incidence(mesh).items():
+        for key,entries in incident.items():
             for cid,face,_ in entries:
                 if len(entries)==1 or rows.get(cid,{}).get("invalid",False):
                     primitives.append((cid,tuple(lookup[i] for i in face),groups.get(key,[])))
@@ -36,7 +48,7 @@ def view_data(mesh,max_primitives=MAX_PRIMITIVES):
     remaining=max_primitives-len(invalid)
     stride=max(1,math.ceil(len(good)/remaining)) if remaining else len(good)+1
     visible=invalid+(good[::stride] if remaining else [])
-    vertex_indices=sorted({i for _,ids,_ in visible for i in ids})
+    vertex_indices=sorted({i for _,ids,_ in visible for i in ids}|{lookup[i] for i in issues.get("isolated_points",())})
     remap={i:j for j,i in enumerate(vertex_indices)}
     # Optional scalar data is for display, not a transfer operation.
     scalar_fields=[f for f in mesh.fields if f.association in ("point","cell") and f.semantics!="categorical" and f.values and not isinstance(f.values[0],tuple)]
@@ -46,7 +58,7 @@ def view_data(mesh,max_primitives=MAX_PRIMITIVES):
         for cid,ids,_ in visible:
             ix=[cell_index[cid]] if f.association=="cell" else list(ids)
             values.append(math.fsum(float(f.values[i]) for i in ix)/len(ix) if f.mask is None or all(f.mask[i] for i in ix) else None)
-        valid=[x for x in values if x is not None]
+        valid=[float(x) for i,x in enumerate(f.values) if f.mask is None or f.mask[i]]
         field_views[f.association+":"+f.name]={"values":values,"unit":f.unit,"min":min(valid) if valid else None,"max":max(valid) if valid else None}
     boundary=[]
     if mesh.dimension<=2:
@@ -55,7 +67,7 @@ def view_data(mesh,max_primitives=MAX_PRIMITIVES):
                 ids=(key,) if mesh.dimension==1 else key
                 if all(lookup[i] in remap for i in ids):boundary.append({"nodes":[remap[lookup[i]] for i in ids],"groups":groups.get(key,[])})
     return {"mesh_hash":mesh.digest,"unit":mesh.unit,"dimension":mesh.dimension,"coordinate_dimension":mesh.points.shape[1],
-            "points":mesh.points[vertex_indices].tolist(),"point_ids":mesh.point_ids[vertex_indices].tolist(),
+            "points":mesh.points[vertex_indices].tolist(),"point_ids":mesh.point_ids[vertex_indices].tolist(),"invalid_point_ids":issues.get("isolated_points",[]),"validation_status":audit["status"],
             "primitives":[{"cell_id":cid,"nodes":[remap[i] for i in ids],"groups":gs,"regions":regions.get(cid,[]),"quality":rows.get(cid,{}).get(metric),"invalid":rows.get(cid,{}).get("invalid",False)} for cid,ids,gs in visible],
             "boundary":boundary,"quality_metric":metric,"quality":aggregate,"fields":field_views,"groups":[{"id":g.id,"name":g.name,"dimension":g.dimension} for g in mesh.groups],
             "decimated":len(visible)<len(primitives),"total_primitives":len(primitives),"display_primitives":len(visible)}

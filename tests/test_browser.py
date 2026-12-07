@@ -53,7 +53,7 @@ def test_native_browser(tmp_path):
             page.locator("#mesh").click(position={"x":box["width"]*.48,"y":box["height"]*.48})
             expect(page.locator("#selection")).to_contain_text("Cell ")
             import json
-            marked=json.loads(page.locator("#parameters").input_value())["marked"];assert len(marked)==1
+            marked=[int(i) for i in json.loads(page.locator("#parameters").input_value())["marked"]];assert len(marked)==1
             r=refine(m,strategy="marked",marked=marked)
             run("#execute",hash_value=r.mesh.digest)
             page.locator("#operation").select_option("quality");run("#execute")

@@ -37,3 +37,37 @@ def test_vtu_precision_roundtrip(tmp_path):
     native=read_mesh(p,unit="m",coordinate_dimension=2)
     assert np.array_equal(native.points,m.points)
     assert native.fields[0].values==m.fields[0].values
+
+def test_invalid_overlap_never_decimated():
+    from aethermesh.visualization import view_data
+    m=Mesh([[0,0],[2,0],[0,2],[.5,.5],[1,.5],[.5,1],[9,9]],[[0,1,2],[3,4,5]],"tri3",point_ids=[10,11,12,13,14,15,16],cell_ids=[100,200])
+    v=view_data(m,2)
+    assert {p["cell_id"] for p in v["primitives"] if p["invalid"]}=={100,200}
+    assert v["invalid_point_ids"]==[16]
+    with pytest.raises(MeshError,match="too many invalid"):
+        view_data(m,1)
+
+def test_workbench_exact_int64_wire_ids(tmp_path):
+    import json,threading,urllib.request
+    from aethermesh.workbench import create_server
+    s=create_server(tmp_path,port=0)
+    m=Mesh([[0,0],[1,0],[0,1]],[[0,1,2]],"tri3",point_ids=[2**53+1,2**53+3,2**53+5],cell_ids=[2**53+7])
+    s.project.save(m,{},None)
+    t=threading.Thread(target=s.serve_forever,daemon=True);t.start()
+    try:
+        base="http://127.0.0.1:"+str(s.server_address[1])
+        state=json.load(urllib.request.urlopen(base+"/api/state"))
+        assert state["view"]["point_ids"]==[str(i) for i in m.point_ids]
+        assert state["view"]["primitives"][0]["cell_id"]==str(2**53+7)
+        plan={"operation":"refine","input_hash":m.digest,"parameters":{"strategy":"marked","marked":[str(2**53+7)]},"expected_revision":state["head"]}
+        data=json.dumps({"plan":plan,"revision":state["head"]}).encode()
+        req=urllib.request.Request(base+"/api/jobs",data=data,headers={"Content-Type":"application/json","Origin":base,"X-Aether-Token":state["csrf"]})
+        jid=json.load(urllib.request.urlopen(req))["id"]
+        import time
+        for _ in range(200):
+            j=s.jobs.get(jid)
+            if j["state"] not in ("queued","running"):break
+            time.sleep(.025)
+        assert j["state"]=="completed",j
+        assert s.project.load().digest==refine(m,"marked",marked=[2**53+7]).mesh.digest
+    finally:s.shutdown();s.server_close();s.jobs.close();t.join()

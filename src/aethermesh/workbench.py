@@ -55,6 +55,11 @@ def create_server(root,host="127.0.0.1",port=8765):
                 if path=="/api/state":
                     head=project.head
                     view=view_data(project.load(head)) if head else None
+                    if view:
+                        # Browser JSON cannot exactly represent all int64 IDs.
+                        view["point_ids"]=[str(i) for i in view["point_ids"]]
+                        view["invalid_point_ids"]=[str(i) for i in view["invalid_point_ids"]]
+                        for item in view["primitives"]:item["cell_id"]=str(item["cell_id"])
                     return self._json({"csrf":token,"head":head,"view":view,"history":project.history(),"gallery":examples()})
                 if path=="/api/doctor":return self._json(doctor())
                 if path=="/api/job":
@@ -82,7 +87,15 @@ def create_server(root,host="127.0.0.1",port=8765):
             try:
                 data=self._body();path=urlsplit(self.path).path
                 if path=="/api/jobs":
-                    plan=OperationPlan(**data["plan"])
+                    raw=data["plan"]
+                    if raw.get("operation")=="refine":
+                        p=raw["parameters"]
+                        if p.get("marked") is not None:
+                            marked=p["marked"]
+                            require(isinstance(marked,list),"marked IDs must be a list")
+                            require(all(type(i) is int or isinstance(i,str) and i.isascii() and i.isdecimal() and len(i)<=19 for i in marked),"invalid marked ID")
+                            p["marked"]=[int(i) for i in marked]
+                    plan=OperationPlan(**raw)
                     return self._json({"id":jobs.submit(plan,data["revision"])},202)
                 if path=="/api/cancel":return self._json({"requested":jobs.cancel(data["id"])})
                 if path=="/api/undo":
