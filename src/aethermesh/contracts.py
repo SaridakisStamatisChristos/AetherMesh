@@ -105,6 +105,7 @@ class Field:
             for x in row:
                 require((isinstance(x,str) or int_value(x) or isinstance(x,(float,np.floating)) and math.isfinite(float(x))) and not isinstance(x,bool),"invalid field value")
             require(self.semantics=="categorical" or all(not isinstance(x,str) for x in row),"non-numeric field")
+            row=tuple(int(x) if int_value(x) else float(x) if isinstance(x,np.floating) else x for x in row)
             values.append(row[0] if scalar else row)
         object.__setattr__(self,"values",tuple(values))
         if self.mask is not None:
@@ -146,7 +147,7 @@ class Mesh:
         require(len(set(pi))==len(pi) and len(set(ci))==len(ci),"duplicate stable IDs")
         require(all(isinstance(g,Group) for g in self.groups),"invalid groups")
         require(len({g.id for g in self.groups})==len(self.groups),"duplicate group IDs")
-        facets=facet_keys(self.cell_type,pi[c])
+        facets=facet_keys(self.cell_type,pi[c]) if any(g.dimension==DIM[self.cell_type]-1 and g.dimension>0 for g in self.groups) or any(isinstance(f,Field) and f.association=='facet' for f in self.fields) else set()
         for g in self.groups:
             require(g.dimension<=DIM[self.cell_type],"group dimension exceeds topology")
             if g.dimension==DIM[self.cell_type]:

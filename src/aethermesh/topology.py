@@ -3,7 +3,7 @@ from collections import defaultdict
 from itertools import combinations
 import numpy as np
 from .contracts import FACETS, require
-from .predicates import simplex_measure
+from .predicates import simplex_measure, batch_simplex_measure
 
 EDGES={"line2":((0,1),),"tri3":((0,1),(1,2),(2,0)),
        "quad4":((0,1),(1,2),(2,3),(3,0)),
@@ -58,26 +58,21 @@ def topology(mesh):
             "isolated_points":sorted(set(map(int,mesh.point_ids))-used)}
 
 def cell_measures(mesh):
-    out=[]
-    for p in mesh.points[mesh.cells]:
-        kind=mesh.cell_type
-        if kind in ("line2","tri3","tet4"):
-            m=simplex_measure(p)
-        elif kind=="quad4":
-            m=simplex_measure(p[[0,1,2]])+simplex_measure(p[[0,2,3]])
-        elif kind=="hex8":
-            # Kuhn partition; geometric measure only certified for affine hex.
-            m=sum(simplex_measure(p[list(t)]) for t in ((0,1,2,6),(0,2,3,6),(0,3,7,6),(0,7,4,6),(0,4,5,6),(0,5,1,6)))
-        else:
-            require(False,"unsupported cell type","unsupported")
-        require(np.isfinite(m),"nonfinite cell measure","numerical_failure")
-        out.append(m)
-    return np.asarray(out,dtype=float)
+    p=mesh.points[mesh.cells];kind=mesh.cell_type
+    if kind in ("line2","tri3","tet4"):m=batch_simplex_measure(p)
+    elif kind=="quad4":m=batch_simplex_measure(p[:,[0,1,2]])+batch_simplex_measure(p[:,[0,2,3]])
+    elif kind=="hex8":m=sum(batch_simplex_measure(p[:,list(t)]) for t in ((0,1,2,6),(0,2,3,6),(0,3,7,6),(0,7,4,6),(0,4,5,6),(0,5,1,6)))
+    else:require(False,"unsupported cell type","unsupported")
+    require(np.isfinite(m).all(),"nonfinite cell measure","numerical_failure")
+    return m
 
-def facet_measure(mesh,key):
-    ids={int(i):j for j,i in enumerate(mesh.point_ids)}
-    if mesh.dimension==1: return 1.0
-    order=oriented_incidence(mesh)[key][0][1]
-    p=mesh.points[[ids[i] for i in order]]
-    if len(p)<=3: return abs(simplex_measure(p))
-    return abs(simplex_measure(p[[0,1,2]]))+abs(simplex_measure(p[[0,2,3]]))
+def facet_measures(mesh,keys=None):
+    if mesh.dimension==1:return {k:1.0 for k in (oriented_incidence(mesh) if keys is None else keys)}
+    inc=oriented_incidence(mesh);ids={int(i):j for j,i in enumerate(mesh.point_ids)}
+    keys=list(inc if keys is None else keys)
+    if not keys:return {}
+    p=mesh.points[np.array([[ids[i] for i in inc[k][0][1]] for k in keys])]
+    vals=np.abs(batch_simplex_measure(p)) if p.shape[1]<=3 else np.abs(batch_simplex_measure(p[:,[0,1,2]]))+np.abs(batch_simplex_measure(p[:,[0,2,3]]))
+    return dict(zip(keys,map(float,vals)))
+
+def facet_measure(mesh,key):return facet_measures(mesh,[key])[key]

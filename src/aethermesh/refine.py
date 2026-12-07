@@ -88,7 +88,8 @@ def transfer_fields(old,new,midpoint_parents,parents,facet_children):
                     raise MeshError("unsupported cell field policy: "+f.name,"unsupported")
                 vals.append(v);masks.append(ok)
         else:
-            from .topology import facet_measure
+            from .topology import facet_measures
+            old_fm=facet_measures(old);new_fm=facet_measures(new)
             for key in new_facets:
                 if key not in facet_parent:
                     v=f.values[0]
@@ -96,7 +97,7 @@ def transfer_fields(old,new,midpoint_parents,parents,facet_children):
                     masks.append(False);continue
                 parent=facet_parent[key];v,ok=value(old_facet_index[parent])
                 if f.semantics=="extensive" and f.interpolation=="measure":
-                    v=weighted(v,facet_measure(new,key)/facet_measure(old,parent))
+                    v=weighted(v,new_fm[key]/old_fm[parent])
                 elif f.semantics not in ("intensive","categorical") or f.interpolation not in ("constant","none"):
                     raise MeshError("unsupported facet field policy: "+f.name,"unsupported")
                 vals.append(v);masks.append(ok)
@@ -175,6 +176,9 @@ def _once(mesh,strategy,marked,cancel):
 def refine(mesh,strategy="uniform",levels=1,marked=None,cancel=None):
     require(int_value(levels) and 1<=levels<=10,"invalid refinement levels")
     require(strategy!="marked" or levels==1,"multilevel marked refinement requires explicit new marks","unsupported")
+    if strategy=="uniform":
+        factor=8 if mesh.cell_type=="tet4" else 4
+        require(len(mesh.cells)*factor**levels<=1_000_000,"multilevel cell budget exceeded","resource_limit")
     result=_once(mesh,strategy,marked,cancel)
     for _ in range(1,levels):
         nxt=_once(result.mesh,strategy,None,cancel)

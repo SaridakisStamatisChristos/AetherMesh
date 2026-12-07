@@ -67,7 +67,7 @@ def execute(plan,mesh=None,cancel=None):
             from .domains import DomainSpec
             from .generate import generate
             require(mesh is None,"generation takes domain parameters only")
-            m=generate(DomainSpec(**p))
+            m=generate(DomainSpec(**p),cancel=cancel)
             return OperationResult("ok",signature,mesh=m)
         if op=="import":
             from .validate import validate

@@ -1,6 +1,7 @@
 """Scientific audit separates local topology from geometric certification."""
 from itertools import combinations
 import numpy as np
+import shapely
 from shapely.geometry import Polygon, Point, LineString
 from shapely.strtree import STRtree
 from .contracts import MeshError, require
@@ -10,30 +11,28 @@ from .topology import topology, oriented_incidence
 PAIR_BUDGET=2_000_000
 
 def planar_intersections(mesh):
-    polygons=[Polygon(mesh.points[c]) for c in mesh.cells]
-    invalid=[int(mesh.cell_ids[i]) for i,p in enumerate(polygons) if not p.is_valid or p.is_empty or p.area<=0]
-    if invalid: return invalid,[],[]
-    tree=STRtree(polygons)
-    overlaps=[];hanging=[];pairs=0
-    for i,p in enumerate(polygons):
-        for j0 in tree.query(p,predicate="intersects"):
-            j=int(j0)
-            if j<=i: continue
-            pairs+=1
-            require(pairs<=PAIR_BUDGET,"intersection candidate budget exceeded","resource_limit")
-            intersection=p.intersection(polygons[j])
-            if intersection.is_empty:continue
-            ids=(int(mesh.cell_ids[i]),int(mesh.cell_ids[j]))
-            if intersection.area>0:overlaps.append(ids);continue
-            common=sorted(set(map(int,mesh.cells[i]))&set(map(int,mesh.cells[j])))
-            if not common: hanging.append(ids);continue
+    polygons=shapely.polygons(mesh.points[mesh.cells])
+    invalid=[int(mesh.cell_ids[i]) for i in np.flatnonzero(~shapely.is_valid(polygons)|shapely.is_empty(polygons)|(shapely.area(polygons)<=0))]
+    if invalid:return invalid,[],[]
+    tree=STRtree(polygons);overlaps=[];hanging=[];pairs=0
+    batch=min(256,max(1,1_000_000//len(polygons)))
+    for start in range(0,len(polygons),batch):
+        ij=tree.query(polygons[start:start+batch],predicate="intersects");i=ij[0]+start;j=ij[1];keep=j>i;i=i[keep];j=j[keep]
+        pairs+=len(i);require(pairs<=PAIR_BUDGET,"intersection candidate budget exceeded","resource_limit")
+        intersections=shapely.intersection(polygons[i],polygons[j])
+        areas=shapely.area(intersections);empty=shapely.is_empty(intersections)
+        for k,(a,b) in enumerate(zip(i,j)):
+            if empty[k]:continue
+            ids=(int(mesh.cell_ids[a]),int(mesh.cell_ids[b]))
+            if areas[k]>0:overlaps.append(ids);continue
+            common=sorted(set(map(int,mesh.cells[a]))&set(map(int,mesh.cells[b])))
+            if not common:hanging.append(ids);continue
             if len(common)==1:
-                if not intersection.equals(Point(mesh.points[common[0]])):hanging.append(ids)
+                if not intersections[k].equals(Point(mesh.points[common[0]])):hanging.append(ids)
             elif len(common)==2:
-                if not intersection.equals(LineString(mesh.points[common])):hanging.append(ids)
-            else:
-                hanging.append(ids)
-    return invalid,overlaps,hanging
+                if not intersections[k].equals(LineString(mesh.points[common])):hanging.append(ids)
+            else:hanging.append(ids)
+    return invalid,sorted(overlaps),sorted(hanging)
 
 def validate(mesh):
     try:

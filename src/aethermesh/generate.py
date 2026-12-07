@@ -182,8 +182,9 @@ def extrude_mesh(spec):
     if other: groups.append(Group("side:unlabeled","unlabeled side",2,other))
     return replace(mesh,groups=tuple(groups)),float(sum(areas))*h
 
-def generate(spec):
+def generate(spec,cancel=None):
     require(isinstance(spec,DomainSpec),"expected DomainSpec")
+    if cancel and cancel():raise MeshError("cancelled","cancelled")
     try:
         mesh,target=(structured(spec) if spec.kind in ("line","rectangle","box") else polygon_mesh(spec) if spec.kind=="polygon" else convex_mesh(spec) if spec.kind=="convex" else extrude_mesh(spec))
     except (KeyError,TypeError,IndexError) as exc:
@@ -191,4 +192,13 @@ def generate(spec):
     t=topology(mesh);measures=cell_measures(mesh)
     require(np.all(measures>0) and not t["nonmanifold"] and not t["orientation_conflicts"] and not t["isolated_points"],"generated topology invalid","topology_failure")
     require(math.isfinite(target) and target>0 and math.isclose(math.fsum(measures),target,rel_tol=1e-10,abs_tol=0),"domain measure mismatch","numerical_failure")
+    if cancel and cancel():raise MeshError("cancelled","cancelled")
+    if spec.kind=="polygon" and spec.parameters.get("max_edge") is not None:
+        from .refine import refine
+        target=real(spec.parameters["max_edge"]);require(target>0,"invalid max edge")
+        for level in range(11):
+            pts=mesh.points[mesh.cells];maxedge=max(float(np.hypot.reduce(pts[:,i]-pts[:,j],axis=1).max()) for i,j in ((0,1),(1,2),(2,0)))
+            if maxedge<=target:return mesh
+            require(level<10,"max edge refinement limit","resource_limit")
+            mesh=refine(mesh,cancel=cancel).mesh
     return mesh

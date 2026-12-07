@@ -42,7 +42,7 @@ def main(argv=None):
                 if a.output and r.status=="ok" and r.mesh is not None:atomic_write(a.output,r.mesh.encode())
         else:
             mesh=None if name=="generate" else Mesh.decode(bounded_read(a.mesh))
-            params=strict_json(bounded_read(a.plan)) if name=="generate" else {"levels":a.levels,**({"marked":a.marked} if a.marked else {})} if name=="refine" else {"other":Mesh.decode(bounded_read(a.other)).to_dict(),"convert":a.convert_units} if name=="compare" else {}
+            params=strict_json(bounded_read(a.plan)) if name=="generate" else {"levels":a.levels,**({"marked":a.marked,"strategy":"marked"} if a.marked else {})} if name=="refine" else {"other":Mesh.decode(bounded_read(a.other)).to_dict(),"convert":a.convert_units} if name=="compare" else {}
             r=execute(OperationPlan(name,mesh.digest if mesh is not None else None,params),mesh);result=r.to_dict()
             if getattr(a,"output",None) and r.status=="ok":atomic_write(a.output,r.mesh.encode() if r.mesh is not None else json_bytes(result))
     except MeshError as exc:result={"status":exc.status,"diagnostics":[str(exc)]}
