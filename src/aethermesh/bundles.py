@@ -15,7 +15,7 @@ def bundle(plan,path,mesh=None):
     entries={"plan.json":json_bytes(plan.to_dict()),"result.json":json_bytes(r.to_dict())}
     if mesh is not None:entries["input.mesh"]=mesh.encode()
     if r.mesh is not None:entries["output.mesh"]=r.mesh.encode()
-    m={"schema":1,"dependencies":_versions(),"budgets":{"bytes":MAX_BYTES,"points":MAX_POINTS,"cells":MAX_CELLS},"seed":plan.parameters.get("seed"),"lineage":plan.expected_revision,
+    m={"schema":1,"dependencies":_versions(),"budgets":dict(plan.budgets),"seed":plan.seed,"lineage":plan.expected_revision,
        "files":{k:{"sha256":_sha(v),"bytes":len(v)} for k,v in entries.items()}}
     entries["manifest.json"]=json_bytes(m)
     require(sum(map(len,entries.values()))<=MAX_BYTES,"bundle exceeds logical budget","resource_limit")
@@ -50,7 +50,8 @@ def replay(path):
     manifest,plan,mesh,expected=load_bundle(path)
     actual=execute(plan,mesh).to_dict()
     same=manifest["dependencies"]==_versions()
-    match=json_bytes(actual)==json_bytes(expected)
+    # JSON object keys are strings; compare both results in the same JSON domain.
+    match=json_bytes(strict_json(json_bytes(actual)))==json_bytes(expected)
     return {"status":"ok" if match else "conflict","matched":match,"same_dependencies":same,"expected":expected,"actual":actual,
             "diagnostics":[] if match else ["Replay result differs; backend versions may affect numerical or ordering results."]}
 def animation_capability():

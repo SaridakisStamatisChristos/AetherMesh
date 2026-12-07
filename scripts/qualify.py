@@ -16,6 +16,7 @@ VENV = ROOT / ".qualification-venv"
 PY = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 WHEELHOUSE = ROOT / "wheelhouse"
 def run(args, cwd=ROOT, capture=None, env=None):
+    env = dict(os.environ if env is None else env, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
     cmd = [str(x) for x in args]
     print("COMMAND", json.dumps(cmd), "CWD", str(cwd), flush=True)
     with (OUT / "commands.jsonl").open("a", encoding="utf-8") as f:
@@ -23,7 +24,10 @@ def run(args, cwd=ROOT, capture=None, env=None):
     if capture:
         r = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
         (OUT / capture).write_text(r.stdout, encoding="utf-8")
-        print(r.stdout, flush=True)
+        if capture == "dependency-inventory.json" and r.returncode == 0:
+            print("Dependency inventory captured:", len(r.stdout), "characters", flush=True)
+        else:
+            print(r.stdout, flush=True)
         r.check_returncode()
     else:
         subprocess.run(cmd, cwd=cwd, env=env, check=True)
@@ -60,4 +64,6 @@ def manifest():
     data={"source_sha":os.environ.get("GITHUB_SHA"),"run_id":os.environ.get("GITHUB_RUN_ID"),"os":platform.platform(),"python":sys.version,"cpu":platform.processor(),"logical_cores":os.cpu_count(),"limitations":["Hosted runner, not declared physical reference machine","Browser request interception is not OS-level air-gap isolation","Passing CI does not imply all acceptance anchors verified"],"files":entries}
     (OUT/"manifest.json").write_text(json.dumps(data,indent=2),encoding="utf-8")
 if __name__=="__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
     {"acquire":acquire,"test":test,"performance":performance,"manifest":manifest}[sys.argv[1]]()

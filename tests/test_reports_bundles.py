@@ -28,3 +28,14 @@ def test_report_and_replay(tmp_path):
 def test_optional_animation(monkeypatch):
     monkeypatch.setattr("shutil.which",lambda n:None)
     assert animation_capability()["status"]=="unsupported"
+
+
+def test_refine_replay_integer_ancestry_and_plan_metadata(tmp_path):
+    m=generate(DomainSpec.rectangle(2,1,4,3))
+    p=OperationPlan("refine",m.digest,{"strategy":"marked","marked":[0]},seed=73,budgets={"points":500,"cells":500,"bytes":1000000})
+    target=tmp_path/"refine.zip"
+    manifest=bundle(p,target,m)
+    assert manifest["seed"]==73 and manifest["budgets"]==p.budgets
+    outcome=replay(target)
+    assert outcome["matched"],outcome
+    assert outcome["actual"]["output_hash"]==outcome["expected"]["output_hash"]

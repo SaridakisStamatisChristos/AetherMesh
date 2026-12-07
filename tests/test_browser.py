@@ -58,7 +58,7 @@ def test_native_browser(tmp_path):
             run("#execute",hash_value=r.mesh.digest)
             page.locator("#operation").select_option("quality");run("#execute")
             with page.expect_download() as download:page.locator("a[href='/api/bundle']").click()
-            target=tmp_path/"research.zip";download.value.save_as(target);assert replay(target)["matched"]
+            target=tmp_path/"research.zip";download.value.save_as(target);outcome=replay(target);assert outcome["matched"],outcome
             with page.expect_download() as download:page.locator("a[href='/api/report']").click()
             target=tmp_path/"report.html";download.value.save_as(target);assert "data:image/png;base64" in target.read_text(encoding="utf-8")
             out=Path(os.environ.get("AETHER_EVIDENCE_DIR",str(tmp_path)));out.mkdir(parents=True,exist_ok=True)
