@@ -4,3 +4,9 @@ Development branch `feature/a-f-core`. Exact master handoff preserved (blob `c2c
 
 - E scoped installed-wheel run [47850523744](https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47850523744): 41 passed, tested 8a309ebffd7739b66d6be9cda226878d9daecb16.
 - F1–F3 implementation committed; scoped verification pending. No package acceptance inferred from test count.
+
+
+## A–F qualification audit (2026-12-07)
+- First full native candidate e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4: [run 47861903170](https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170), 0/4. Ubuntu both browser replay failures; Windows both UTF-8 logging harness failures. Preserve negative results.
+- Repaired candidate 03be9337c5406313c7c2ea4f641a700a61983e9d: [scoped 47862641900](https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900) 61 passed, 1 optional browser skip; [full native rerun 47862641704](https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704) in progress at snapshot. No claim of closure.
+- Strict audit: 1/30 verified, 23 partial, 5 failed, 1 blocked. See docs/QUALIFICATION_REPORT.md and docs/evidence/requirements.json. First dependency-ready repair A5 operation-specific preflight; then B4 strict extrusion parameters; E2 identity and invalid overlays; E5 gallery coverage; F2/F4/F5 evidence. All other partial anchors require targeted qualification. No merge/tag or G–L changes.

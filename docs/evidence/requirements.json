@@ -3,211 +3,601 @@
     "id": "A1",
     "title": "Installable foundation",
     "acceptance": "none. Build src package, registry, typed diagnostic operation, capability probes, native dependency constraints, local/offline install guide. Establish AGENTS.md/CLAUDE.md and package evidence schema. **Acceptance:** fresh Python 3.11 wheel build and install; doctor reports GEOS version and actual backend availability; no other Aether import; native full matrix reserved for F5; no-index installation after wheel acquisition; explicit unsupported optional engines. Record direct and resolved dependency versions.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "VERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "registry.py; pyproject.toml; docs/INSTALL.md",
+        "verification": "tests/test_foundation.py; scoped run 47862641900; prior 47861902647",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Installed wheel/no-index, pip check, actual GEOS probe, declared and frozen dependencies, unsupported engines. No cross-Aether package dependency in wheel manifest. A1 Linux gate only, not Windows portability."
+      }
+    ],
+    "audit_status": "VERIFIED"
   },
   {
     "id": "A2",
     "title": "Mesh representation and strict schema",
     "acceptance": "A1. Implement all six admitted cell families, typed fields/groups, explicit orientation order, units, IDs, numeric shape/finite and index bounds, group dimension rules, versioned serialization, content hash. **Acceptance:** encode/decode every family with fields and overlapping groups; duplicate IDs, bool-as-index, negative/out-of-range index, NaN, mismatched field length, invalid dimension, unknown cell type, malformed schema and duplicate JSON keys rejected. Reordering cannot silently change identity; distinguish semantic normalization from byte identity. Exact geometry measures are not yet A2 claims.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "contracts.py",
+        "verification": "tests/test_contracts.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Six family/embedding round trips and malformed input evidence; explicit identity under reorder and remaining rejection cases not independently exercised."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "A3",
     "title": "Immutable projects and import staging",
     "acceptance": "A2. Bounded raw import, content addressing, atomic writes, revision parent, optimistic save, explicit migration/rejection, lossless field masks, lineage and artifact validation. **Acceptance:** corrupt payload hash, zip traversal, stale writer, truncated write, unknown future schema, oversized logical arrays and path escapes fail; interrupted publication preserves prior HEAD. Same input yields same semantic hash; different group/unit changes hash. Windows and POSIX-safe persistence design.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "projects.py; contracts.py; bundles.py",
+        "verification": "tests/test_projects.py; tests/test_integrity_gates.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Concurrent stale writer, corruption, interruption, path traversal exercised. Full logical-budget, mask, migration and artifact acceptance not exhaustively demonstrated."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "A4",
     "title": "Geometry and topology kernels",
     "acceptance": "A2. Implement robust orientation, length/area/volume, edge/facet incidence with oriented faces, boundary/interface extraction, adjacency, components and Euler statistics; distinguish nonmanifold and degeneracy. **Acceptance:** exact rational comparison on near-collinear/near-coplanar binary64 fixtures; reversed simplex detected; two adjacent tetra share one interior face; nonmanifold triple edge and disconnected islands classified; planar mesh disk Euler 1, closed tetra shell 2, annulus 0; scale/translation representability tests. No all-pairs adjacency.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "predicates.py; topology.py",
+        "verification": "tests/test_topology.py; tests/test_adversarial.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Rational oracle, two tets, nonmanifold shell and annulus evidence; disconnected-island, translation-representability and all incidence acceptance cases not independently closed."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "A5",
     "title": "Shared execution SDK and CLI",
     "acceptance": "A1–A4. Implement operation registry, validated plan/result contracts, diagnostic/topology operations, SDK, CLI, safe failures, semantic replay and resource preflight. **Acceptance:** SDK/CLI same-input result parity, stable failure codes, deterministic result hash, preserved failed artifact, no writes on invalid execution; offline diagnostics. Demonstrate two simultaneous revision saves with one conflict, not a silent overwrite.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "BLOCKED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "operations.py; cli.py; jobs.py",
+        "verification": "tests/test_operations.py; tests/test_cli_full.py; tests/test_projects.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Declared operation-specific output limits are checked after generate/refine allocates the result, not before execution. Global generator limits are not the same as the plan's preflight. Existing test proves rejection, not pre-allocation."
+      }
+    ],
+    "audit_status": "FAILED"
   },
   {
     "id": "B1",
     "title": "Structured line and planar grids",
     "acceptance": "A5. Generate line2, quad4 and triangulated rectangle grids from units/extents and resolution; deterministic diagonals and boundary tags. **Acceptance:** 2x1 rectangle with nx=2, ny=1 gives 6 nodes, 2 quads or 4 triangles, total area 2; 6 exterior edges for quads/triangles; named left/right/top/bottom tags exact. Reversed extent, zero cells, nonfinite bounds and oversized counts rejected. Nonzero origin and nonuniform spacing fixture.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "domains.py; generate.py",
+        "verification": "tests/test_generate.py; tests/test_workbench.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Line and 2x1 grids, counts, area and boundary counts observed; exact named membership, offset/nonuniform analytic values and all malformed extent cases need evidence."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "B2",
     "title": "Constrained planar polygon meshing",
     "acceptance": "A4,B1. Shapely constrained triangulation, canonical vertex mapping, holes, group edges, optional globally conforming refinement for target max edge via bounded uniform levels; no centroid-filter shortcut. **Acceptance:** square 4x4 with centered 2x2 hole has area 12 and hole boundary length 8, Euler 0, no triangles in hole, pairwise interior overlap absent, all boundary segments represented by mesh edges/chains. Concave L-domain area and boundary check; reject invalid/self-intersecting or touching rings. Report constraint failure or resource exhaustion explicitly; do not promise minimum angle guarantee.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "generate.py",
+        "verification": "tests/test_generate.py; tests/test_adversarial.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Annulus independent coverage and overlap oracle passed; concave L, touching rings and bounded target-edge conformity lack full explicit fixture evidence."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "B3",
     "title": "Structured volume grids and tetra templates",
     "acceptance": "B1,A4. Generate hex8 boxes and consistent tetra splitting (e.g. six Kuhn/Freudenthal tetra per cuboid with globally compatible diagonal convention). Tag all six exterior groups. **Acceptance:** unit cube one cell gives 8 vertices, 1 hex volume 1 or 6 tets each volume 1/6; positive orientation, matching facets. 2x2x2 grid no internal cracks, total volume invariant, exterior area 6 for unit cube. Reversed extents, overflow and excessive resolution rejected. No geometric approximation silently admitted.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "generate.py; topology.py",
+        "verification": "tests/test_generate.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Unit box and 2x2x2 volume/area/Euler passed. All six exact label sets, orientation and overflow acceptance not individually evidenced."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "B4",
     "title": "Convex point sets and extruded solids",
     "acceptance": "B2,B3. Implement bounded 2D/3D convex Delaunay and conforming extrusion of valid triangle mesh into tetrahedra with consistent prism-face diagonals across neighbors; units/groups propagated. **Acceptance:** convex fixture matches independent convex hull measure, all admitted vertices accounted for or explicit failure; coplanar/duplicate input diagnostics. Extrude area-12 annulus height 2 gives volume 24, hole remains void, top/bottom and side group measures match, shared faces conform. Reject zero height and unsupported twist/curved path. No arbitrary nonconvex point-cloud meshing claim.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "BLOCKED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "domains.py; generate.py:extrude_mesh",
+        "verification": "tests/test_generate.py; tests/test_adversarial.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Annulus extrusion volume and boundary measure passed. Source silently ignores unsupported extrusion twist/path keys rather than rejecting them; explicit no-twist/no-curved-path contract not satisfied."
+      }
+    ],
+    "audit_status": "FAILED"
   },
   {
     "id": "B5",
     "title": "Generation quality and boundary gate",
     "acceptance": "B1–B4. Unified meshing pipeline with cancellation/preflight, group coverage, domain residual and overlap checks where supported, deterministic ordering, generation diagnostics and comparison. **Acceptance:** analytic domain measures, boundary tags and connectivity verified across each generator; same-plan replay with recorded backend versions; alternative vertex order where contract permits; failed generation preserves project; generator outputs exercise all admitted cell types. Record unsupported domains and absent optional engines.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "generate.py; operations.py; jobs.py",
+        "verification": "tests/test_generate.py; tests/test_workbench.py; tests/test_integrity_gates.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Unified generator measures/topology and expected gallery failures; complete per-generator replay/backend/order and failed-generation gate evidence incomplete; A5/B4 dependency gaps."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "C1",
     "title": "Element and global quality",
     "acceptance": "A4,B5. Implement measures, simplex mean ratios, edge ratio, min/max triangle angles, tetra dihedral angles with explicit convention, sampled scaled Jacobian diagnostics for quad/hex, aggregate stats/histograms by region; highlight invalid elements. **Acceptance:** regular triangle/tetra quality 1, unit orthogonal quad/hex Jacobian normalized 1, sliver/degenerate/inverted cases, metric scale invariance, no NaN in valid reports; independent formula comparison. Warped hex sampling labeled uncertified; no falsely positive validation. Report empty subsets explicitly.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "quality.py",
+        "verification": "tests/test_quality.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Regular normalized metrics and warped-hex rejection passed; sliver, full scale invariance, empty subset and numeric robustness evidence incomplete."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "C2",
     "title": "Mesh integrity and group audit",
     "acceptance": "C1,A4. Classify duplicate cells, isolated points, repeated vertex indices, invalid orientation, nonmanifold incidence, boundary mismatch, planar overlap, component topology and group membership. Distinguish local validity, certified generator coverage and unchecked 3D global intersection. **Acceptance:** injected duplicate/inverted/overlap/orphan/nonmanifold fixtures with exact ID diagnostics; planar bowtie rejected; overlapping non-neighbor triangles caught; tetra shell outward orientation consistency and open-edge reporting. Validation cannot silently repair or label uncertified geometry solver-ready.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "validate.py; topology.py",
+        "verification": "tests/test_quality.py; tests/test_topology.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Planar overlap, inverted/bowtie and nonmanifold detection exercised. Full orphan/duplicate/repeated-vertex exact-ID and surface orientation/open-edge fixtures pending; 3D global intersection correctly not claimed."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "C3",
     "title": "Conforming triangular refinement",
     "acceptance": "C2,B2. Uniform midpoint and marked-edge refinement with deterministic conformity closure, field transfer maps, boundary group inheritance, parent/child mapping, estimate and cancellation. **Acceptance:** one uniform triangle -> four triangles and six points; neighboring triangles share midpoint IDs; marked single triangle in two-triangle mesh has no hanging edges; affine nodal field exact on midpoints; extensive cell integral conserved and categorical data inherited; total area/group measures preserved. No failed/overbudget edit committed.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "refine.py",
+        "verification": "tests/test_refine.py; tests/test_adversarial.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Marked conformity, affine fields, extensive amount and cancellation observed; exact boundary group measure/parent map, categorical and overbudget publication acceptance incomplete."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "C4",
     "title": "Tetrahedral refinement",
     "acceptance": "C2,B3. Uniform tet 1-to-8 template with global midpoint cache, deterministic octahedron diagonal, orientation, ancestry, group and field transfer; no arbitrary adaptive 3D promise. **Acceptance:** single regular tetra yields 8 positive children with correct total volume; neighboring tetra match refined shared faces; each boundary face -> four triangles; affine field and extensive amount preservation; repeat with permuted input order; bounded preflight on multilevel growth. Unsupported mixed-cell refinement refused explicitly.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "refine.py",
+        "verification": "tests/test_refine.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Eight children, total volume, boundary facets and neighbor conformity passed; permuted input order, tetra affine vector/mask and multilevel preflight evidence incomplete."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "C5",
     "title": "Safe repair and constrained smoothing",
     "acceptance": "C1–C4. Explicit preview/apply for duplicate removal (with group/field conflict rule), orphan compaction, orientation correction, opt-in welding and quality-checked constrained Laplacian smoothing for supported planar triangle meshes; reversible revisions. **Acceptance:** deterministic remap and group preservation; conflict refusal; boundary and feature vertices fixed unless explicitly permitted; inversion-provoking proposal rejected/backtracked, accepted objective not worsened; no topology change on smoothing; preview hash equals applied plan; invalid edits leave prior mesh intact. Never fill holes, remove groups or weld by default.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "repair.py",
+        "verification": "tests/test_repair.py; tests/test_integrity_gates.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Preview hash and bounded boundary-fixed smoothing observed; complete weld/field conflict and inversion backtracking adversarial acceptance not closed."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "D1",
     "title": "Canonical and VTU I/O",
     "acceptance": "A5,C2. Lossless internal mesh format and VTU via allowlisted meshio path, explicit cell order/field mapping, bounded safe reader and type diagnostics. **Acceptance:** triangle, quad, tetra, hex and surface round-trip topology, coordinates, stable IDs, groups and fields where representable; exact canonical semantic parity; detect unsupported high-order and corrupt lengths; reject external XML references and decompression bombs. Any unavoidable metadata loss requires sidecar or explicit consent.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "exchange.py",
+        "verification": "tests/test_exchange.py; tests/test_integrity_gates.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Canonical/VTU round trips and XML/sidecar integrity passed; standalone surface, high-order/corrupt length/compression cases and complete metadata acceptance not exhaustively evidenced."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "D2",
     "title": "Gmsh MSH and STL surface exchange",
     "acceptance": "D1,B5. Supported MSH 2.2/4.1 linear-element import/export with physical/entity mapping, and STL surface geometry with explicit unit and vertex identity policy. **Acceptance:** independent hand-authored MSH fixtures preserve physical dimension and group IDs or report exact representability limits; STL closed tetra shell normals/area checked, units absent warning, no hidden welding; volume-to-STL requires explicit surface extraction and loss report. No claim that all meshio formats are supported.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "exchange.py",
+        "verification": "tests/test_exchange.py; tests/test_integrity_gates.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "MSH 2.2/4.1 own round trips, independent sparse MSH2.2 and STL policy observed; independent MSH4.1 and shell normals/area plus surface-loss metadata proof incomplete."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "D3",
     "title": "Field transfer and boundary contracts",
     "acceptance": "C3,C4,D1. Typed point/cell/facet fields, linear nodal interpolation, parent-based constant intensive and measure-weighted extensive transfer, categorical inheritance, masks and explicit unsupported modes. Neutral boundary manifest with group IDs, dimensions, measures, element IDs and coordinate frame. **Acceptance:** affine scalar/vector reproduction, integral conservation, missing mask propagation, conflicting weld fields rejected; solver-neutral reader fixture uses only exported format spec, not AetherMesh internals. No nearest-neighbor transfer sold as conservative projection.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "refine.py; fields.py; examples/neutral_consumer.py",
+        "verification": "tests/test_adversarial.py; tests/test_refine.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Affine vector, masks and extensive conservation observed; independent neutral consumer executable run and all facet/categorical/weld semantics not fully evidenced."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "D4",
     "title": "Comparison and mesh study",
     "acceptance": "C1,D3. Compare compatible geometry/domain units, cell counts, quality distribution, coverage and boundary measures; inspect refinement families and field error against analytical fixture; explicit index correspondence vs nearest-neighbor matching. **Acceptance:** identical baseline zero delta, incompatible units rejected unless explicit conversion, matched parent maps produce expected refinement ratios; min-quality failures remain visible; mesh convergence studies distinguish geometric/field interpolation errors from PDE solver error. No implied simulation validation.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "compare.py",
+        "verification": "tests/test_exchange.py; tests/test_cli_full.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Identical and unit conversion comparisons observed; parent ratios, manufactured affine study and minimum-quality visibility lack full independent acceptance."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "D5",
     "title": "Neutral exchange and provenance gate",
     "acceptance": "D1–D4. Format capability/loss matrix, explicit unit conversion, raw provenance, sidecar integrity, reference consumer script, complete CLI/API round-trip and research archive inputs. **Acceptance:** independent reader parses neutral artifacts and boundary groups, tampered sidecar fails, unsupported conversion produces no output without consent, roundtrip through MSH/VTU where declared, no other Aether packages installed. Preserve multi-group semantics or reject lossy export.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "exchange.py; fields.py; examples/neutral_consumer.py",
+        "verification": "tests/test_exchange.py; tests/test_integrity_gates.py; tests/test_cli_full.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Capability/loss policy, tamper and round trips observed; neutral consumer and multi-group/native representability matrix not fully executed."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "E1",
     "title": "Local workbench and editors",
     "acceptance": "B5,C5,D5. Local loopback UI with project gallery, typed domain editor, parameter validation, import/preview, operation forms, revisions and capability diagnostics. Every admitted core operation runnable without code edits. **Acceptance:** native browser generates rectangle, imports mesh, runs validation, selects boundary group, saves/loads and edits; SDK parity using downloaded result hash; invalid parameter accessible errors; no external HTTP requests; bounded upload.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "workbench.py; static/index.html; static/app.js",
+        "verification": "tests/test_workbench.py; tests/test_browser.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "First native browser reached generate/import/validate/group/refine/download; full typed editor/invalid parameter/load gate not completed because later replay assertion failed."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "E2",
     "title": "Scientific visualization",
     "acceptance": "E1,C1,C2. Interactive 2D wireframe/fill, 3D orbit/pan/zoom CPU-safe fallback, boundary and region colors, cell/node picking, invalid element overlays, quality histogram, scalar field coloring, slice/cut-plane intersection for supported tetra/hex representation with explicit limitations. **Acceptance:** selected ID matches numeric artifact; legend limits/units exact; no hiding invalid cells; slice unit cube at z=.5 yields area 1 using independent polygon area; view-only decimation flagged, full mesh remains authoritative; accessible keyboard controls and static export; native browser software rendering smoke.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "BLOCKED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "visualization.py; static/app.js; contracts.py",
+        "verification": "tests/test_workbench.py; first native browser test",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Stable int64 IDs allowed by mesh schema, but numeric IDs in JSON are rounded by JavaScript above 2^53-1. Invalid overlay derives only from quality rows, not overlap/topological invalidity, so affected cells can be decimated. These contradict exact picking and no-hidden-invalid acceptance."
+      }
+    ],
+    "audit_status": "FAILED"
   },
   {
     "id": "E3",
     "title": "Editing, refinement and study UX",
     "acceptance": "E1,E2,C5,D4. Preview/apply repair, inspect ancestry, refine marked triangles, before/after comparison, quality filters, groups/fields editor and undo through immutable revisions. **Acceptance:** user marks one triangle and sees conforming result; cancel repair preview leaves hash unchanged; undo restores previous exact mesh; incompatible comparison explained; group conflicts visible; no UI-specific algorithm duplication. Display failed quality gates prominently.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "static/app.js; workbench.py; repair.py; refine.py",
+        "verification": "tests/test_browser.py; tests/test_repair.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Marked refinement path reached expected hash in first native runs; repair cancellation, exact undo and incompatible comparison/group conflict UI evidence incomplete."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "E4",
     "title": "Job lifecycle and recovery",
     "acceptance": "E1–E3,A3. Bounded asynchronous local workers, progress, cancel at safe boundaries, revision leases, atomic result commit, recovery after restart, persisted error logs. **Acceptance:** queued cancellation, running cancellation at safe point, worker exception and interrupted/restart scenario; concurrent conflicting edits cannot overwrite; completed artifact survives; UI remains interactive on benchmark-sized job; heavy calls without safe interruption labeled. Limit process count/memory and reject full queue.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "jobs.py; projects.py",
+        "verification": "tests/test_integrity_gates.py; tests/test_projects.py; tests/test_workbench.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Queue and running cancellation, exception, interrupted recovery and save conflict exercised; benchmark-sized UI responsiveness and complete memory cap evidence absent."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "E5",
     "title": "Gallery and workstation gate",
     "acceptance": "E1–E4. At least 20 editable examples spanning all admitted generators, cell families, field transfers, quality/repair, exchange and known-invalid diagnostic fixtures. Document expected analytic values and user walkthroughs. **Acceptance:** all gallery fixtures run to expected status, not all forced successful; representative native browser flows including import, refine, quality pick and export/replay; all operation families represented; no bundled unlicensed meshes; screenshots from actual results. Basic usability on 1280x720 and 1920x1080.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "BLOCKED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "gallery.py; static/app.js",
+        "verification": "tests/test_workbench.py; tests/test_browser.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "25 expected-status examples exist, but no editable exchange or surface-only gallery fixture appears in definitions; documented analytic walkthroughs and native screenshot gate incomplete."
+      }
+    ],
+    "audit_status": "FAILED"
   },
   {
     "id": "F1",
     "title": "Scientific reports and export",
     "acceptance": "E5,D5. Canonical JSON, typed CSV quality tables, SVG/PNG mesh views/histograms, self-contained HTML reports with metric definitions, boundary legends, warnings, data and hashes; no remote font/CDN. **Acceptance:** regenerate charts from exported numeric data, verify count/measure parity, all admitted mesh types produce report, invalid cases carry diagnostics and cannot masquerade as certified; accessible textual tables, report opens offline; deterministic semantic roundtrip separate from pixel identity.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "reports.py",
+        "verification": "tests/test_all_reports.py; tests/test_reports_bundles.py",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "All types plus invalid report, numeric counts/measure/histograms checked. Independent plot regeneration from CSV/JSON and complete offline accessibility/semantic checks pending."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "F2",
     "title": "Research bundles and replay",
     "acceptance": "F1,E4. ZIP with schema, raw/derived artifact hashes, plan, exact library versions, budgets, seed, lineage and validated results; safe import, replay, mismatch explanation and optional animation of refinement trajectory via installed FFmpeg. **Acceptance:** tampered archive/manifest, zip traversal, missing entries, interrupted save and unsupported schema tests; replay same pinned environment with exact topology/group hashes or declared numerical tolerance; no bitwise guarantee across backend versions; optional animation absence tested, real encoding tested only when executable available. Core works without FFmpeg.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "bundles.py; workbench.py",
+        "verification": "tests/test_reports_bundles.py; tests/test_integrity_gates.py; run 47862641900",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "First native replay failed because int-keyed ancestry serialized into different JSON key order. Repaired canonical comparison plus actual plan seed/budgets; regression passed scoped. Native re-verification pending at audit time; optional FFmpeg probe is not an implemented encoder and full archive lineage/raw hash acceptance incomplete."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "F3",
     "title": "Independent mathematical and adversarial qualification",
     "acceptance": "A5,B5,C5,D5,E5,F1,F2. Build independent analytic/oracle/property tests; exact orientation rational checks, simplex measure, coverage/overlap, refinement conformity, group/field conservation, safe parser and browser/SDK parity. **Acceptance:** preserve minimized counterexamples; randomized fixed seeds plus adversarial near-degeneracy, highly scaled and malformed cases; audit every hard criterion and supported type; no wrapper-only tests. Independent reruns on critical fixtures and actual operation outputs, not self-comparison alone. Full native matrix at F5.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "predicates.py; tests/test_adversarial.py; tests/test_integrity_gates.py",
+        "verification": "scoped run 47862641900",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Fixed-seed rational and analytic independent checks passed. All hard acceptance anchors not yet covered; full independent native reruns pending."
+      }
+    ],
+    "audit_status": "PARTIAL"
   },
   {
     "id": "F4",
     "title": "Performance, documentation and packaging",
     "acceptance": "F1–F3. Benchmarks: structured 100x100 quad/triangle grid, 20x20x20 tetra box, topology/quality on 100k cells, 10k triangle refine, VTU roundtrip and report export. Compare equivalent semantics, 1 warmup + at least 3 raw repeats, median/range, CPU/runtime/deps and peak RSS plus Python allocation caveat. Proposed target on declared mainstream x86-64 4-core/8GB reference: each standard workload <=10 s median, <=1 GiB peak process RSS, no crash; flag missed targets, diagnose and repair or record explicit user-approved deviation before closure. No fabricated timings or extrapolation from CI to user devices. Create graphical README with actual mesh/quality outputs, architecture diagram and native screenshot, install docs, MIT or rights-compatible license, notices/SBOM, known limits, neutral exchange spec. Build package wheel and wheelhouse instructions.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "BLOCKED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "scripts/benchmark.py; scripts/graphics.py; README.md",
+        "verification": "first native run 47861903170; repository tree",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "Benchmark script exists but first run did not reach it. Graphical README, LICENSE, THIRD_PARTY_NOTICES.md, architecture and known-limits docs absent; reference hardware not available. Hosted benchmark is diagnostic only."
+      }
+    ],
+    "audit_status": "FAILED"
   },
   {
     "id": "F5",
     "title": "Exact-revision release closure",
     "acceptance": "F1–F4. Freeze candidate, run full Windows/Ubuntu x Python 3.11/3.12 native matrix, installed-wheel tests outside source tree, no-index install, dependency check, real Chromium interaction, local network guard, independent critical fixture reruns, CLI and bundle replay; publish exact SHA, command vectors, environment, JUnit results, screenshot hashes, wheel SHA-256, artifact inventory, dependency inventory, evidence ledger, release notes and checkpoint. **Acceptance:** all mandatory A1–F5 criteria verified; optional skips explicitly distinguished, missing mandatory features block closure; correct any failures and rerun affected full final gate on exact source; no main merge/tag without explicit user approval. Docs-only descendant distinguished from tested source; if metadata/README changes wheel contents, disclose package artifact distinction. Do not modify G–L scope or other repos.",
-    "status": "OPEN",
-    "evidence": []
+    "status": "BLOCKED",
+    "evidence": [
+      {
+        "tested_candidate": "03be9337c5406313c7c2ea4f641a700a61983e9d",
+        "previous_candidate": "e6468c6a2ec7ec2369a1bb36c1bfd75d3e4a86f4",
+        "implementation": "scripts/qualify.py; .github/workflows/f5.yml; docs/evidence/requirements.json",
+        "verification": "first native run 47861903170; rerun 47862641704",
+        "scope": "Source audit plus observed scoped Linux wheel test results; individual untested assertions not inferred.",
+        "scoped_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641900",
+        "first_native_ci": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47861903170",
+        "native_repair_rerun": "https://github.com/SaridakisStamatisChristos/AetherMesh/actions/runs/47862641704",
+        "observed_or_gap": "First matrix 0/4: Ubuntu 60 passed and browser replay failed; Windows stopped on harness Unicode logging. Repair candidate rerun started. Regardless of its result, unresolved mandatory A1–F4 gates prohibit closure. No merge or tag."
+      }
+    ],
+    "audit_status": "BLOCKED"
   },
   {
     "id": "G1",
