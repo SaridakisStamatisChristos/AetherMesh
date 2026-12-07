@@ -41,7 +41,7 @@ def main():
                 assert p.is_relative_to(folder.resolve()) and p.is_file()
                 assert p.stat().st_size == item["bytes"] and sha(p) == item["sha256"]
                 expected.add(p)
-            found = {p.resolve() for p in folder.rglob("*") if p.is_file() and p.name != "manifest.json"}
+            found = {p.resolve() for p in folder.rglob("*") if p.is_file() and p != folder / "evidence/manifest.json"}
             assert found == expected, (name, found ^ expected)
             wheel, = (folder / "dist").glob("aethermesh-0.1.0-*.whl")
             with zipfile.ZipFile(wheel) as z:
@@ -67,7 +67,7 @@ def main():
     (OUT/"release-evidence.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
     (OUT/"SHA256SUMS.txt").write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(OUT.iterdir()) if p.is_file()),encoding="utf-8")
     notes=(ROOT/"docs/RELEASE_NOTES.md").read_text(encoding="utf-8")
-    notes += f"\n## Exact release evidence\n\nSource: \`{SHA}\`\n\n[Native qualification run]({result['run_url']})\n\n"
+    notes += f"\n## Exact release evidence\n\nSource: `{SHA}`\n\n[Native qualification run]({result['run_url']})\n\n"
     notes += "\n".join(f"- {name}: {r['tests']} tests, {r['independent_reruns']} independent reruns, zero skips or failures." for name,r in lanes.items())
     notes += "\n\nAll seven reference-profile benchmarks passed. The wheel, four native qualification archives, benchmark and SHA-256 manifest are attached.\n"
     (ROOT/"release-notes-generated.md").write_text(notes,encoding="utf-8")

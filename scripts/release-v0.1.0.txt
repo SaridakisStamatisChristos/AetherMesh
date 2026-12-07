@@ -1,1 +1,2 @@
 v0.1.0
+Verify nested scientific report manifests as ordinary evidence files.
