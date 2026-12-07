@@ -1,22 +1,30 @@
 name: Scoped core CI
-on:
+"on":
   push:
-    branches: ['feature/a-f-core']
-  workflow_dispatch:
+    branches:
+      - feature/a-f-core
+  pull_request:
+    branches:
+      - main
 permissions:
   contents: read
 jobs:
   scoped:
+    name: Linux installed-wheel scoped tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
-      - run: python -m pip install build pytest
-      - run: python -m build --wheel
-      - run: python -m pip download --only-binary=:all: --dest wheelhouse dist/*.whl pytest
-      - run: |
+          python-version: "3.11"
+      - name: Acquire and build wheel
+        run: |
+          python -m pip install build pytest
+          python -m build --wheel
+          python -m pip download --only-binary=:all: --dest wheelhouse dist/*.whl pytest
+      - name: Offline installed-wheel verification
+        run: |
           python -m venv /tmp/aethermesh-venv
           /tmp/aethermesh-venv/bin/python -m pip install --no-index --find-links=wheelhouse aethermesh pytest
           /tmp/aethermesh-venv/bin/python -m pip check
