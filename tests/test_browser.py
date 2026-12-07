@@ -64,6 +64,16 @@ def test_native_browser(tmp_path):
             # Decline preview: no mutation occurs until explicit apply.
             assert server.project.load().digest==r.mesh.digest
             page.locator("#operation").select_option("quality");run("#execute")
+            # Incompatible study and group edit are visible failures; no HEAD mutation.
+            from dataclasses import replace
+            page.locator("#operation").select_option("compare")
+            page.locator("#parameters").fill(json.dumps({"other":replace(r.mesh,unit="cm").to_dict()}))
+            run("#execute",expected="failed",hash_value=r.mesh.digest)
+            expect(page.locator("#result")).to_contain_text("incompatible units")
+            page.locator("#operation").select_option("metadata")
+            page.locator("#parameters").fill(json.dumps({"groups":[{"id":"bad","name":"bad","dimension":2,"members":[999999999]}]}))
+            run("#execute",expected="failed",hash_value=r.mesh.digest)
+            expect(page.locator("#result")).to_contain_text("unknown group member")
             page.locator("#metadata").click();expect(page.locator("#operation")).to_have_value("metadata")
             page.locator("#operation").select_option("quality")
             with page.expect_download() as download:page.locator("a[href='/api/bundle']").click()
@@ -95,6 +105,8 @@ def test_native_browser(tmp_path):
             expect(page.locator("#parameters")).to_have_value(re.compile(str(2**53+7)),timeout=30000)
             assert str(2**53+9) in page.locator("#parameters").input_value()
             run("#execute",hash_value=big.digest)
+            page.locator("#color").select_option("cell:id")
+            expect(page.locator("#legend")).to_contain_text(str(2**53+9))
             assert not outside
             browser.close()
     finally:server.shutdown();server.server_close();server.jobs.close();thread.join(timeout=5)

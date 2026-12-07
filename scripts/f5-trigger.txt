@@ -1,1 +1,1 @@
-Final native qualification candidate after A5/B4/D1/E2/E5/F2 repairs, independent anchors, packaging, resource and lifecycle guards. No merge/tag authorization.
+Exact packaged candidate after graphical README and final acceptance anchors; native four-lane matrix, all seven benchmarks. Preserve run 47867163935 as previous qualified source.

@@ -11,6 +11,8 @@ def compare(a,b,convert=False,parents=None):
         require(convert,"incompatible units; explicit conversion required")
         b=convert_units(b,a.unit)
     qa,qb=quality(a),quality(b)
+    from .validate import validate
+    va,vb=validate(a),validate(b)
     ma,mb=math.fsum(cell_measures(a)),math.fsum(cell_measures(b))
     ga={g["id"]:g for g in boundary_manifest(a)["groups"]};gb={g["id"]:g for g in boundary_manifest(b)["groups"]}
     groups={}
@@ -20,7 +22,7 @@ def compare(a,b,convert=False,parents=None):
             require(ga[i]["dimension"]==gb[i]["dimension"],"group dimension mismatch")
             groups[i]={"before":ga[i]["measure"],"after":gb[i]["measure"],"delta":gb[i]["measure"]-ga[i]["measure"]}
     result={"unit":a.unit,"dimension":a.dimension,"before_hash":a.digest,"after_hash":b.digest,"cells":[len(a.cells),len(b.cells)],"points":[len(a.points),len(b.points)],"measure":[ma,mb],"measure_delta":mb-ma,"groups":groups,
-            "quality_before":qa["aggregate"],"quality_after":qb["aggregate"],"quality_metrics":[qa["metric"],qb["metric"]],"correspondence":"none","pde_error_claim":False}
+            "quality_before":qa["aggregate"],"quality_after":qb["aggregate"],"validation_before":va["status"],"validation_after":vb["status"],"invalid_before":[r["id"] for r in qa["rows"] if r["invalid"]],"invalid_after":[r["id"] for r in qb["rows"] if r["invalid"]],"quality_metrics":[qa["metric"],qb["metric"]],"correspondence":"none","pde_error_claim":False}
     if parents is not None:
         parents={int(k):int(v) for k,v in parents.items()}
         source=set(map(int,a.cell_ids));target=set(map(int,b.cell_ids))

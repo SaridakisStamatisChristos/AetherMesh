@@ -190,3 +190,50 @@ def test_f1_regenerate_from_export(tmp_path):
     r=regenerate_plots(tmp_path/"original/report.json",tmp_path/"regenerated")
     assert r["mesh_hash"]==m.digest and len(r["artifacts"])==4
     assert (tmp_path/"regenerated/mesh.png").read_bytes()[:8]==b"\x89PNG\r\n\x1a\n"
+
+def test_a5_failed_import_raw_preserved(tmp_path):
+    import base64,hashlib,time
+    from aethermesh.jobs import JobManager
+    raw=b'not a canonical mesh'
+    p=Project(tmp_path);m=generate(DomainSpec.line(1,1));head=p.save(m,{},None)
+    jm=JobManager(p)
+    try:
+        job=jm.submit(OperationPlan("import",parameters={"format":"canonical","raw":base64.b64encode(raw).decode()},expected_revision=head),head)
+        for _ in range(400):
+            j=jm.get(job)
+            if j["state"] not in ("queued","running"):break
+            time.sleep(.01)
+        assert j["state"]=="failed" and p.head==head
+        assert p.get(hashlib.sha256(raw).hexdigest())==raw
+    finally:jm.close()
+
+def test_b5_extrusion_replay(tmp_path):
+    from aethermesh.bundles import bundle,replay
+    p=DomainSpec.extrusion(generate(DomainSpec.polygon([[0,0],[4,0],[4,4],[0,4]],[[[1,1],[1,3],[3,3],[3,1]]])),2)
+    op=OperationPlan("generate",parameters={"kind":p.kind,"parameters":p.parameters,"unit":p.unit,"cell_type":p.cell_type})
+    target=tmp_path/"extrusion.zip";bundle(op,target)
+    assert replay(target)["matched"] and sum(cell_measures(execute(op).mesh))==pytest.approx(24)
+
+def test_c4_permuted_input_stable_midpoint_geometry():
+    m=generate(DomainSpec.box(1,1,1,1,1,1))
+    n=replace(m,cells=m.cells[::-1],cell_ids=m.cell_ids[::-1])
+    a,b=refine(m),refine(n)
+    assert a.midpoint_parents==b.midpoint_parents
+    def geometry(r):
+        return sorted(tuple(sorted(map(int,c))) for c in r.mesh.point_ids[r.mesh.cells])
+    assert geometry(a)==geometry(b)
+    assert min(cell_measures(b.mesh))>0 and sum(cell_measures(b.mesh))==pytest.approx(1)
+
+def test_d4_invalid_comparison_visible():
+    m=Mesh([[0,0],[1,0],[0,1]],[[0,1,2]],"tri3")
+    n=replace(m,cells=[[0,2,1]])
+    r=compare(m,n)
+    assert r["validation_before"]=="ok" and r["validation_after"]!="ok" and r["invalid_after"]==[0]
+
+def test_f2_interrupted_bundle_preserves_archive(tmp_path,monkeypatch):
+    from aethermesh.bundles import bundle,replay
+    p=OperationPlan("generate",parameters={"kind":"line","cell_type":"line2","parameters":{"length":1,"n":1}})
+    target=tmp_path/"stable.zip";bundle(p,target);before=target.read_bytes()
+    monkeypatch.setattr("aethermesh.bundles.atomic_write",lambda *a:(_ for _ in ()).throw(OSError("injected interrupted publication")))
+    with pytest.raises(OSError):bundle(p,target)
+    assert target.read_bytes()==before and replay(target)["matched"]

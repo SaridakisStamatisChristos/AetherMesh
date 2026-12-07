@@ -36,7 +36,7 @@ async function refresh(){
  draw();hist();setStatus("Ready");
 }
 function canvasSize(el){const rect=el.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);el.width=Math.max(1,Math.floor(rect.width*dpr));el.height=Math.max(1,Math.floor(rect.height*dpr));const ctx=el.getContext("2d");ctx.scale(dpr,dpr);return [ctx,rect.width,rect.height]}
-function colorFor(v,lo=0,hi=1){if(v===null||v===undefined)return "#647483";const t=hi===lo?.5:Math.max(0,Math.min(1,(v-lo)/(hi-lo)));return "hsl("+Math.round(15+195*t)+" 64% 49%)"}
+function colorFor(v,lo=0,hi=1){if(v===null||v===undefined)return "#647483";const t=hi===lo?.5:typeof v==="bigint"&&typeof lo==="bigint"&&typeof hi==="bigint"?Math.max(0,Math.min(1,Number(v-lo)/Number(hi-lo))):Number(hi)===Number(lo)?.5:Math.max(0,Math.min(1,(Number(v)-Number(lo))/(Number(hi)-Number(lo))));return "hsl("+Math.round(15+195*t)+" 64% 49%)"}
 function groupColor(s){let n=0;for(const c of s)n=(n*31+c.charCodeAt(0))>>>0;return "hsl("+(n%360)+" 66% 56%)"}
 function draw(){
  const [ctx,w,h]=canvasSize($("mesh"));ctx.clearRect(0,0,w,h);screen=[];nodeScreen=[];

@@ -57,8 +57,8 @@ def view_data(mesh,max_primitives=MAX_PRIMITIVES):
         values=[]
         for cid,ids,_ in visible:
             ix=[cell_index[cid]] if f.association=="cell" else list(ids)
-            values.append(math.fsum(float(f.values[i]) for i in ix)/len(ix) if f.mask is None or all(f.mask[i] for i in ix) else None)
-        valid=[float(x) for i,x in enumerate(f.values) if f.mask is None or f.mask[i]]
+            values.append((f.values[ix[0]] if f.association=="cell" else math.fsum(float(f.values[i]) for i in ix)/len(ix)) if f.mask is None or all(f.mask[i] for i in ix) else None)
+        valid=[x for i,x in enumerate(f.values) if f.mask is None or f.mask[i]]
         field_views[f.association+":"+f.name]={"values":values,"unit":f.unit,"min":min(valid) if valid else None,"max":max(valid) if valid else None}
     boundary=[]
     if mesh.dimension<=2:
