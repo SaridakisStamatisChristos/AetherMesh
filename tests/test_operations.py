@@ -10,4 +10,4 @@ def test_cli_parity(tmp_path,capsys):
     assert main(["topology",str(path)])==0
     result=json.loads(capsys.readouterr().out)
     assert result["signature"]==r.signature and result["output_hash"]==r.output_hash
-    assert execute(OperationPlan("topology","bad"),m).status=="conflict"
+    assert execute(OperationPlan("topology","0"*64),m).status=="conflict"

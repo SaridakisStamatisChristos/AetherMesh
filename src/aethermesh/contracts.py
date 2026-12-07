@@ -159,7 +159,7 @@ class Mesh:
         require(len(set(pi))==len(pi) and len(set(ci))==len(ci),"duplicate stable IDs")
         require(all(isinstance(g,Group) for g in self.groups),"invalid groups")
         require(len({g.id for g in self.groups})==len(self.groups),"duplicate group IDs")
-        facets=facet_keys(self.cell_type,pi[c]) if any(g.dimension==DIM[self.cell_type]-1 and g.dimension>0 for g in self.groups) or any(isinstance(f,Field) and f.association=='facet' for f in self.fields) else set()
+        facets=facet_keys(self.cell_type,pi[c]) if any(g.dimension==DIM[self.cell_type]-1 and g.dimension>0 for g in self.groups) or any(isinstance(f,Field) and f.association=="facet" for f in self.fields) else set()
         for g in self.groups:
             require(g.dimension<=DIM[self.cell_type],"group dimension exceeds topology")
             if g.dimension==DIM[self.cell_type]:
