@@ -36,7 +36,7 @@ def acquire():
     run([sys.executable,"-m","pip","download","--only-binary=:all:","--dest",WHEELHOUSE,wheel,"pytest","playwright"])
     run([sys.executable,"-m","venv",VENV])
     run([PY,"-m","pip","install","--no-index","--find-links",WHEELHOUSE,"aethermesh","pytest","playwright"])
-    run([PY,"-m","playwright","install",*(["--with-deps"] if sys.platform=="linux" else []),"chromium"])
+    run([PY,"-m","playwright","install","chromium"])
 def test():
     env = dict(os.environ, AETHER_REQUIRE_BROWSER="1", AETHER_REQUIRE_OFFLINE="1", AETHER_EVIDENCE_DIR=str(OUT), PYTHONPATH="")
     with tempfile.TemporaryDirectory(prefix="aethermesh-qualification-") as work:

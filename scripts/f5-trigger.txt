@@ -1,1 +1,1 @@
-Rerun full candidate: repair Unicode qualification logging and canonical JSON refinement replay; preserve first failure run 47861903170.
+Final native qualification candidate after A5/B4/D1/E2/E5/F2 repairs, independent anchors, packaging, resource and lifecycle guards. No merge/tag authorization.

@@ -143,3 +143,10 @@ def test_job_owner_prevents_recovery_of_live_worker(tmp_path):
         with pytest.raises(MeshError,match="active worker owner"):JobManager(p)
     finally:a.close()
     b=JobManager(p);b.close()
+
+def test_metric_only_integer_key_archive(tmp_path):
+    from aethermesh.bundles import bundle,replay
+    m=generate(DomainSpec.rectangle(1,1,3,3));r=refine(m)
+    p=OperationPlan("compare",m.digest,{"other":r.mesh.to_dict(),"parents":r.parents})
+    target=tmp_path/"compare.zip";bundle(p,target,m)
+    assert replay(target)["matched"]

@@ -91,7 +91,9 @@ def test_native_browser(tmp_path):
             page.locator("#import-file").set_input_files(str(target));run("#import",hash_value=big.digest)
             page.locator("#metadata").click()
             expect(page.locator("#operation")).to_have_value("metadata")
-            assert str(2**53+7) in page.locator("#parameters").input_value() and str(2**53+9) in page.locator("#parameters").input_value()
+            import re
+            expect(page.locator("#parameters")).to_have_value(re.compile(str(2**53+7)),timeout=30000)
+            assert str(2**53+9) in page.locator("#parameters").input_value()
             run("#execute",hash_value=big.digest)
             assert not outside
             browser.close()

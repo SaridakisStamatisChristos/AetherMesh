@@ -55,7 +55,7 @@ class OperationResult:
     mesh: object = None
     @property
     def output_hash(self):
-        return self.mesh.digest if self.mesh is not None else hashlib.sha256(json_bytes(self.metrics)).hexdigest()
+        return self.mesh.digest if self.mesh is not None else hashlib.sha256(json_bytes(strict_json(json_bytes(self.metrics)))).hexdigest()
     def to_dict(self,include_mesh=False):
         result={"status":self.status,"signature":self.signature,"diagnostics":self.diagnostics,"metrics":self.metrics,"output_hash":self.output_hash}
         if include_mesh and self.mesh is not None:result["mesh"]=self.mesh.to_dict()
